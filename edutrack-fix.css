@@ -1,0 +1,16 @@
+/* EduTrack — تعديلات الهيدر وشريط التابات (بتتحمّل بعد الثيم) */
+.app-header{grid-template-columns:1fr auto auto; grid-template-areas:"brand tpl chip" "stats stats stats"}
+.app-header .brand{grid-area:brand; min-width:0}
+.tpl-open{grid-area:tpl; position:static}
+.header-stats{grid-area:stats}
+.mode-chip{
+  grid-area:chip; justify-self:end;
+  font-size:0 !important; line-height:1;
+  display:inline-flex; align-items:center; gap:6px;
+  padding:9px 12px;
+}
+.mode-chip::after{content:"🔒 أرشيف المستر"; font-size:12px; font-weight:800; white-space:nowrap}
+.app-header h1{font-size:19px; white-space:normal; overflow:visible; line-height:1.25}
+.app-header .sub{font-size:12px; white-space:normal; overflow:visible; line-height:1.45}
+.tabbar{grid-template-columns:repeat(3,1fr) !important}
+.tabbar #tabbtn-archive{display:none !important}
