@@ -156,3 +156,25 @@ main{padding:16px 14px 8px; max-width:760px; margin:0 auto}
 @media (min-width: 900px){
   body{padding-inline-start:0 !important}
 }
+
+/* ===== صف الأرشيف (تخطيط مستقل عن التطبيق) ===== */
+.arch-row{
+  display:block !important;
+  position:relative;
+  padding:12px 0;
+  border-bottom:1px solid rgba(255,255,255,.10);
+}
+.arch-row:last-child{border-bottom:0}
+.arch-who{display:block; padding-inline-end:70px; padding-inline-start:0}
+.arch-who b{display:block; font-size:15.5px; font-weight:700; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.arch-who span{display:block; font-size:12.5px; color:var(--muted); margin-top:2px}
+.arch-badge{
+  position:absolute; top:12px; inset-inline-end:0;
+  font-size:11px; font-weight:700; padding:3px 10px; border-radius:999px;
+  background:rgba(74,222,128,.16); border:1px solid rgba(74,222,128,.42); color:#4ade80;
+}
+.arch-meta{
+  display:flex !important; flex-wrap:wrap; gap:4px 12px;
+  grid-column:auto !important; margin-top:6px;
+  font-size:12.5px; color:var(--muted); white-space:normal !important;
+}
