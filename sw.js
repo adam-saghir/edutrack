@@ -1,12 +1,11 @@
 /* EduTrack service worker — app shell cache so the app opens with no internet.
    Bump CACHE_VERSION when deploying changes so a fresh cache replaces the old one. */
-var CACHE_VERSION = 'edutrack-v7';
+var CACHE_VERSION = 'edutrack-v9';
 var SHELL = [
   './',
   './index.html',
   './archive.html',
-  './archive.css',
-  './edutrack-purple.css',
+  './edutrack-purple.css?v=9',
   './supabase-config.js',
   './sync.js',
   './manifest.webmanifest',
@@ -14,7 +13,6 @@ var SHELL = [
   './icon-512.png',
   './icon-512-maskable.png',
   './apple-touch-icon.png',
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js',
   'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js',
   'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js',
   'https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap'

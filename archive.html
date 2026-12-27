@@ -4,17 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#160d27">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%232563eb'/%3E%3Cg fill='%23fff'%3E%3Crect x='5' y='5' width='5' height='5' rx='1'/%3E%3Crect x='14' y='5' width='5' height='5' rx='1'/%3E%3Crect x='5' y='14' width='5' height='5' rx='1'/%3E%3Crect x='14' y='14' width='3' height='3' rx='.6'/%3E%3Crect x='19' y='14' width='2' height='2' rx='.5'/%3E%3Crect x='14' y='19' width='2' height='2' rx='.5'/%3E%3Crect x='18' y='18' width='3' height='3' rx='.6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23a855f7'/%3E%3Cg fill='%23fff'%3E%3Crect x='5' y='5' width='5' height='5' rx='1'/%3E%3Crect x='14' y='5' width='5' height='5' rx='1'/%3E%3Crect x='5' y='14' width='5' height='5' rx='1'/%3E%3Crect x='14' y='14' width='3' height='3' rx='.6'/%3E%3Crect x='19' y='14' width='2' height='2' rx='.5'/%3E%3Crect x='14' y='19' width='2' height='2' rx='.5'/%3E%3Crect x='18' y='18' width='3' height='3' rx='.6'/%3E%3C/g%3E%3C/svg%3E">
 <title>أرشيف الحضور — EduTrack</title>
-<link rel="stylesheet" href="edutrack-purple.css?v=7">
-<link rel="stylesheet" href="archive.css?v=7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="edutrack-purple.css?v=9">
 </head>
 <body>
 
 <header class="app-header">
   <div class="brand">
     <div class="app-logo" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
         <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
         <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
@@ -23,7 +25,7 @@
     </div>
     <div>
       <h1>أرشيف الحضور</h1>
-      <div class="sub">سجل الحضور الكامل — للمستر بس</div>
+      <div class="sub">كل بياناتك من أي جهاز — بالرقم السري</div>
     </div>
     <a class="head-link" href="./">التطبيق</a>
   </div>
@@ -32,47 +34,23 @@
 <main>
   <div id="boot" class="card"><p class="section-hint">لحظة…</p></div>
 
-  <!-- الدخول (وضع السرفر) -->
   <section id="loginCard" class="card" hidden>
     <div class="lock-head">
       <span class="lock-ico" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2.5"></rect><path d="M8 10V7.5a4 4 0 0 1 8 0V10"></path></svg>
       </span>
       <h2>دخول المستر</h2>
-      <p>سجّل دخولك بحساب المدرس عشان تشوف الأرشيف من أي جهاز.</p>
-    </div>
-    <div class="field">
-      <label for="logEmail">الإيميل</label>
-      <input class="input ltr" id="logEmail" type="email" autocomplete="username" placeholder="name@example.com">
-    </div>
-    <div class="field">
-      <label for="logPass">الباسورد</label>
-      <input class="input ltr" id="logPass" type="password" autocomplete="current-password" placeholder="••••••••">
-    </div>
-    <div class="err" id="logErr"></div>
-    <button class="btn" id="logBtn" type="button">دخول</button>
-    <p class="arch-note">الحساب هو نفسه اللي في التطبيق (تاب الأرشيف ← حساب المستر).</p>
-  </section>
-
-  <!-- الدخول بالرقم السري (وضع الجهاز، لما السرفر مش متظبط) -->
-  <section id="pinCard" class="card" hidden>
-    <div class="lock-head">
-      <span class="lock-ico" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2.5"></rect><path d="M8 10V7.5a4 4 0 0 1 8 0V10"></path></svg>
-      </span>
-      <h2>الأرشيف مقفول برقم سري</h2>
-      <p>اكتب الرقم السري اللي عملته في التطبيق.</p>
+      <p>اكتب الرقم السري اللي عملته في التطبيق. مفيش إيميل ولا حساب.</p>
     </div>
     <div class="field">
       <label for="pinInput">الرقم السري</label>
-      <input class="input ltr" id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
+      <input class="input ltr" id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="••••••" maxlength="12">
     </div>
-    <div class="err" id="pinErr"></div>
-    <button class="btn" id="pinBtn" type="button">دخول</button>
-    <p class="arch-note">ده أرشيف الجهاز ده بس — البيانات متخزنة على الموبايل اللي سجّل الحضور.</p>
+    <div class="err" id="logErr"></div>
+    <button class="btn" id="logBtn" type="button">دخول</button>
+    <p class="arch-note">الرقم السري بيتحقق منه على السيرفر، وكل مستر بيشوف بياناته هو بس.</p>
   </section>
 
-  <!-- الأرشيف -->
   <section id="view" hidden>
     <div class="arch-stats">
       <div class="arch-stat"><b id="statTotal">0</b><span>تسجيل</span></div>
@@ -90,6 +68,7 @@
         <select class="input" id="daySel"></select>
         <div class="row">
           <button class="btn btn-quiet btn-sm" id="csvBtn" type="button">تصدير CSV</button>
+          <button class="btn btn-quiet btn-sm" id="printBtn" type="button">طباعة</button>
           <button class="btn btn-quiet btn-sm" id="outBtn" type="button">خروج</button>
         </div>
       </div>
@@ -101,22 +80,23 @@
 </main>
 
 <div class="toast" id="toast"><span id="toastText"></span></div>
+<div class="print-root" id="printRoot"></div>
 
 <script src="supabase-config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
 (function () {
   'use strict';
 
   var CFG = window.EDUTRACK_BACKEND || {};
-  var CONFIGURED = !!(String(CFG.url || '').trim() && String(CFG.anonKey || '').trim());
-  var STORAGE_KEY = 'hdr_attendance_v1';
+  var SUPA_URL = String(CFG.url || '').trim().replace(/\/+$/, '');
+  var SUPA_KEY = String(CFG.anonKey || '').trim();
+  var CONFIGURED = !!(SUPA_URL && SUPA_KEY);
+  var TOKEN_KEY = 'hdr_arch_token_v1';
 
-  var client = null;
-  var rows = [];          // {name, grade, day, ts, deleted}
-  var students = {};      // local_id -> {name, grade, deleted}
-  var session = null;
-  var unlocked = false;
+  var rows = [];        // {name, grade, day, ts}
+  var dayFilter = '';
+  var term = '';
+  var token = '';
 
   function $(s) { return document.querySelector(s); }
   function esc(v) {
@@ -131,94 +111,237 @@
     var t = $('#toast');
     $('#toastText').textContent = msg;
     t.classList.add('show');
-    setTimeout(function () { t.classList.remove('show'); }, 2200);
-  }
-  var timeFmt = null, dateFmt = null;
-  try {
-    timeFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit' });
-    dateFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  } catch (e) { /* fallback */ }
-  function fmtTime(ts) {
-    var d = new Date(ts);
-    if (timeFmt) return timeFmt.format(d);
-    return isoClock(d);
-  }
-  function fmtDate(ts) {
-    var d = new Date(ts);
-    if (dateFmt) {
-      try { return dateFmt.format(d); } catch (e) { /* fallback */ }
-    }
-    return isoDay(d);
+    setTimeout(function () { t.classList.remove('show'); }, 2400);
   }
 
-  function show(id) {
-    ['boot', 'loginCard', 'pinCard', 'view'].forEach(function (k) {
-      var el = document.getElementById(k);
-      if (el) el.hidden = (k !== id);
+  var dayFmt = null;
+  try {
+    dayFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  } catch (e) { /* fallback */ }
+
+  function dayLabel(day) {
+    var d = new Date(day + 'T00:00:00');
+    if (dayFmt) {
+      try { return dayFmt.format(d); } catch (e) { /* ignore */ }
+    }
+    return day;
+  }
+
+  function call(fn, body) {
+    if (!CONFIGURED) return Promise.reject(new Error('السيرفر مش متظبط في النسخة دي.'));
+    return fetch(SUPA_URL + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPA_KEY,
+        'Authorization': 'Bearer ' + SUPA_KEY
+      },
+      body: JSON.stringify(body || {})
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null;
+        try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; }
+        if (!r.ok) {
+          var msg = (j && (j.message || j.hint || j.details)) || ('HTTP ' + r.status);
+          throw new Error(msg);
+        }
+        return j;
+      });
+    });
+  }
+
+  function codeMsg(code) {
+    switch (String(code || '')) {
+      case 'auth': return 'الرقم السري مش مظبوط، أو الجلسة انتهت.';
+      case 'bad': return 'الرقم السري غلط.';
+      case 'locked': return 'محاولات كتير غلط — استنى شوية وجرب تاني.';
+      case 'weak': return 'الرقم السري لازم من 6 لـ 12 رقم.';
+      default: return 'حصل خطأ في الاتصال بالسيرفر.';
+    }
+  }
+
+  function setToken(v) {
+    token = v || '';
+    try {
+      if (token) localStorage.setItem(TOKEN_KEY, token);
+      else localStorage.removeItem(TOKEN_KEY);
+    } catch (e) { /* ignore */ }
+  }
+  function readToken() {
+    try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; }
+  }
+
+  /* ---------------- البيانات ---------------- */
+  function pull() {
+    return call('edu_pull', { p_token: token }).then(function (res) {
+      if (!res || res.error) throw new Error(codeMsg(res && res.error));
+      var list = [];
+      (res.attendance || []).forEach(function (r) {
+        var ts = Date.parse(r.ts);
+        if (!ts) return;
+        list.push({
+          name: r.student_name || '',
+          grade: r.grade || '',
+          day: String(r.day),
+          ts: ts
+        });
+      });
+      // أسماء/صفوف الطلبة من جدول الطلبة (أدق من الاسم المخزّن مع التسجيل)
+      var byId = {};
+      (res.students || []).forEach(function (s) { byId[s.local_id] = s; });
+      (res.attendance || []).forEach(function (r) {
+        var s = byId[r.local_id];
+        if (!s) return;
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].day === String(r.day) && list[i].ts === Date.parse(r.ts)) {
+            list[i].name = s.name || list[i].name;
+            list[i].grade = s.grade || '';
+          }
+        }
+      });
+      list.sort(function (a, b) { return b.ts - a.ts; });
+      rows = list;
+      return res;
     });
   }
 
   /* ---------------- العرض ---------------- */
   function filtered() {
-    var q = ($('#q').value || '').trim().toLowerCase();
-    var day = $('#daySel').value || '';
     return rows.filter(function (r) {
-      if (day && r.day !== day) return false;
-      if (!q) return true;
-      return (r.name || '').toLowerCase().indexOf(q) >= 0 || (r.grade || '').toLowerCase().indexOf(q) >= 0;
+      if (dayFilter && r.day !== dayFilter) return false;
+      if (!term) return true;
+      var t = term.toLowerCase();
+      return String(r.name).toLowerCase().indexOf(t) >= 0 ||
+             String(r.grade).toLowerCase().indexOf(t) >= 0;
     });
+  }
+
+  function renderDays() {
+    var sel = $('#daySel');
+    var days = [];
+    rows.forEach(function (r) { if (days.indexOf(r.day) < 0) days.push(r.day); });
+    days.sort().reverse();
+    var html = '<option value="">كل الأيام</option>';
+    days.forEach(function (d) {
+      html += '<option value="' + esc(d) + '">' + esc(dayLabel(d)) + '</option>';
+    });
+    sel.innerHTML = html;
+    sel.value = dayFilter;
   }
 
   function render() {
-    var list = $('#list');
-    var days = {};
-    rows.forEach(function (r) { days[r.day] = (days[r.day] || 0) + 1; });
-    var dayKeys = Object.keys(days).sort().reverse();
-
-    var sel = $('#daySel');
-    var keep = sel.value;
-    sel.innerHTML = '<option value="">كل الأيام (' + rows.length + ')</option>' + dayKeys.map(function (d) {
-      return '<option value="' + esc(d) + '">' + esc(fmtDate(d + 'T12:00:00')) + ' — ' + days[d] + '</option>';
-    }).join('');
-    sel.value = dayKeys.indexOf(keep) >= 0 ? keep : '';
-
-    var items = filtered();
-    $('#listCount').textContent = items.length;
-    $('#statTotal').textContent = rows.length;
-    $('#statStudents').textContent = Object.keys(students).length;
+    var list = filtered();
     var today = isoDay(new Date());
+    var names = {};
+    rows.forEach(function (r) { if (r.name) names[r.name] = 1; });
+    $('#statTotal').textContent = rows.length;
+    $('#statStudents').textContent = Object.keys(names).length;
     $('#statToday').textContent = rows.filter(function (r) { return r.day === today; }).length;
+    $('#listCount').textContent = list.length;
 
-    if (!items.length) {
-      list.innerHTML = '<div class="empty"><div class="big">🗄️</div><p><b>مفيش تسجيلات.</b><br>' +
-        (rows.length ? 'مفيش نتايج للبحث ده.' : 'أول ما تسجل حضور، السجل يظهر هنا.') + '</p></div>';
+    if (!list.length) {
+      $('#list').innerHTML = '<div class="empty"><div class="big">📋</div><p>' +
+        (rows.length ? 'مفيش نتائج للفلتر ده.' : 'لسه مفيش تسجيل حضور على السيرفر. سجّل من التطبيق، وبعد المزامنة هيظهر هنا.') +
+        '</p></div>';
       return;
     }
 
-    var html = '', lastDay = '';
-    items.forEach(function (r) {
-      if (r.day !== lastDay) {
-        lastDay = r.day;
-        var n = items.filter(function (x) { return x.day === r.day; }).length;
-        html += '<div class="day-head">' + esc(fmtDate(r.ts)) + '<span>' + n + ' تسجيل</span></div>';
+    var html = '';
+    var curDay = '';
+    list.forEach(function (r) {
+      if (r.day !== curDay) {
+        curDay = r.day;
+        html += '<div class="day-head"><span>' + esc(dayLabel(r.day)) + '</span><span>' +
+          list.filter(function (x) { return x.day === r.day; }).length + ' تسجيل</span></div>';
       }
       html += '<div class="arch-row">' +
-        '<div class="arch-who"><b>' + esc(r.name) + '</b><span>' + esc(r.grade || 'بدون صف') +
-        (r.deleted ? ' · طالب محذوف' : '') + '</span></div>' +
-        '<div class="arch-badge">حاضر</div>' +
-        '<div class="arch-meta"><span>' + esc(fmtDate(r.ts)) + '</span><span>' + esc(fmtTime(r.ts)) + '</span></div>' +
-        '</div>';
+        '<div class="arch-badge">✓</div>' +
+        '<div class="arch-who"><b>' + esc(r.name || 'طالب') + '</b>' +
+          '<span>' + esc(r.grade || '') + '</span></div>' +
+        '<div class="arch-meta"><span>' + esc(isoClock(new Date(r.ts))) + '</span><span>حاضر</span></div>' +
+      '</div>';
     });
-    list.innerHTML = html;
+    $('#list').innerHTML = html;
+  }
+
+  function showLogin(msg) {
+    $('#boot').hidden = true;
+    $('#view').hidden = true;
+    $('#loginCard').hidden = false;
+    var e = $('#logErr');
+    if (msg) { e.textContent = msg; e.classList.add('show'); }
+    else { e.textContent = ''; e.classList.remove('show'); }
+  }
+
+  function showView() {
+    $('#boot').hidden = true;
+    $('#loginCard').hidden = true;
+    $('#view').hidden = false;
+    var note = $('#sourceNote');
+    if (note) note.textContent = 'البيانات متزامنة مع السيرفر — بتتفتح من أي جهاز بنفس الرقم السري.';
+    renderDays();
+    render();
+  }
+
+  function login() {
+    var pin = ($('#pinInput').value || '').trim();
+    var e = $('#logErr');
+    e.textContent = '';
+    e.classList.remove('show');
+    if (!/^\d{6,12}$/.test(pin)) {
+      e.textContent = 'اكتب الرقم السري (6 أرقام على الأقل).';
+      e.classList.add('show');
+      return;
+    }
+    var btn = $('#logBtn');
+    btn.disabled = true;
+    btn.textContent = 'بيدخل…';
+    call('edu_login', { p_secret: pin }).then(function (res) {
+      if (!res || res.error) throw new Error(codeMsg(res && res.error));
+      setToken(res.token);
+      return pull().then(function () {
+        $('#pinInput').value = '';
+        showView();
+      });
+    }).catch(function (err) {
+      var m = String((err && err.message) || err);
+      if (/الرقم السري مش مظبوط/.test(m) || /JWT|invalid|expired/i.test(m)) m = 'الرقم السري غلط.';
+      showLogin(m);
+    }).then(function () {
+      btn.disabled = false;
+      btn.textContent = 'دخول';
+    });
+  }
+
+  function boot() {
+    if (!CONFIGURED) {
+      showLogin('السيرفر مش متظبط في النسخة دي، فالأرشيف مش شغال.');
+      return;
+    }
+    setToken(readToken());
+    if (!token) { showLogin(''); return; }
+    pull().then(function () {
+      showView();
+    }).catch(function (err) {
+      var m = String((err && err.message) || err);
+      if (/auth/i.test(m) || /الجلسة/.test(m)) setToken('');
+      showLogin(/auth|الجلسة/.test(m) ? '' : m);
+    });
+  }
+
+  /* ---------------- التصدير والطباعة ---------------- */
+  function csvCell(v) {
+    var t = String(v == null ? '' : v);
+    if (/[",\n\r]/.test(t)) t = '"' + t.replace(/"/g, '""') + '"';
+    return t;
   }
 
   function csv() {
-    var items = filtered();
-    if (!items.length) { toast('مفيش حاجة تتصدّر'); return; }
-    function cell(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
-    var lines = ['الاسم,الصف,التاريخ,وقت التسجيل,الحالة'];
-    items.forEach(function (r) {
-      lines.push([cell(r.name), cell(r.grade || ''), cell(isoDay(new Date(r.ts))), cell(isoClock(new Date(r.ts))), cell('حاضر')].join(','));
+    var list = filtered();
+    if (!list.length) { toast('مفيش بيانات'); return; }
+    var lines = ['الاسم,الصف,التاريخ,الوقت'];
+    list.forEach(function (r) {
+      lines.push([csvCell(r.name), csvCell(r.grade), csvCell(r.day), csvCell(isoClock(new Date(r.ts)))].join(','));
     });
     var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
     var url = URL.createObjectURL(blob);
@@ -232,200 +355,32 @@
     toast('اتنزل ملف CSV');
   }
 
-  /* ---------------- وضع السرفر ---------------- */
-  function getClient() {
-    if (!CONFIGURED) return Promise.resolve(null);
-    if (client) return Promise.resolve(client);
-    if (!(window.supabase && window.supabase.createClient)) return Promise.resolve(null);
-    client = window.supabase.createClient(CFG.url, CFG.anonKey, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
-    });
-    return Promise.resolve(client);
-  }
-
-  function pullAll(c, table, cols, orderBy) {
-    var out = [], page = 0, size = 500;
-    function step() {
-      return c.from(table).select(cols).order(orderBy, { ascending: true })
-        .range(page * size, page * size + size - 1)
-        .then(function (res) {
-          if (res.error) throw res.error;
-          var data = res.data || [];
-          out = out.concat(data);
-          page++;
-          if (data.length === size && page < 60) return step();
-          return out;
-        });
-    }
-    return step();
-  }
-
-  function loadServer(c) {
-    return pullAll(c, 'students', 'local_id,name,grade,deleted', 'local_id').then(function (srows) {
-      students = {};
-      srows.forEach(function (s) {
-        if (s.deleted) return;
-        students[s.local_id] = { name: s.name, grade: s.grade || '' };
-      });
-      return pullAll(c, 'attendance', 'local_id,student_name,day,ts', 'id');
-    }).then(function (arows) {
-      rows = arows.map(function (r) {
-        var st = students[r.local_id];
-        return {
-          name: (st && st.name) || r.student_name || 'طالب محذوف',
-          grade: st ? (st.grade || '') : '',
-          deleted: !st,
-          day: String(r.day),
-          ts: Date.parse(r.ts)
-        };
-      }).filter(function (r) { return r.ts; }).sort(function (a, b) { return b.ts - a.ts; });
-      $('#sourceNote').textContent = 'البيانات من السرفر — بتفتح من أي جهاز بنفس الحساب.';
-      show('view');
-      render();
-    });
-  }
-
-  function signIn() {
-    var email = ($('#logEmail').value || '').trim();
-    var pass = $('#logPass').value || '';
-    var err = $('#logErr');
-    err.classList.remove('show');
-    if (!email || email.indexOf('@') < 0) { err.textContent = 'اكتب إيميل صح.'; err.classList.add('show'); return; }
-    if (!pass) { err.textContent = 'اكتب الباسورد.'; err.classList.add('show'); return; }
-    $('#logBtn').disabled = true;
-    getClient().then(function (c) {
-      if (!c) throw new Error('المكتبة مش محمّلة — اتأكد من النت');
-      return c.auth.signInWithPassword({ email: email, password: pass });
-    }).then(function (res) {
-      if (res.error) throw res.error;
-      session = res.data.session;
-      var c = client;
-      return loadServer(c);
-    }).catch(function (e) {
-      var m = String((e && (e.message || e.error_description)) || e || '');
-      if (/Invalid login credentials/i.test(m)) m = 'الإيميل أو الباسورد غلط.';
-      else if (/Email not confirmed/i.test(m)) m = 'الحساب لسه ما اتأكدش — افتح إيميلك واضغط لينك التأكيد.';
-      else if (/fetch|network/i.test(m)) m = 'مفيش نت — جرّب تاني.';
-      err.textContent = m || 'حصل خطأ، جرّب تاني.';
-      err.classList.add('show');
-      show('loginCard');
-    }).then(function () { $('#logBtn').disabled = false; });
-  }
-
-  function signOut() {
-    getClient().then(function (c) { return c ? c.auth.signOut() : null; }).then(function () {
-      session = null;
-      rows = []; students = {};
-      show('loginCard');
-    });
-  }
-
-  /* ---------------- وضع الجهاز (رقم سري) ---------------- */
-  function hashPin(pin, salt) {
-    var data = new TextEncoder().encode(salt + ':' + pin);
-    return window.crypto.subtle.digest('SHA-256', data).then(function (buf) {
-      var b = new Uint8Array(buf), hex = '';
-      for (var i = 0; i < b.length; i++) hex += ('0' + b[i].toString(16)).slice(-2);
-      return hex;
-    });
-  }
-
-  function loadLocal() {
-    var raw = null;
-    try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { raw = null; }
-    var db = null;
-    try { db = raw ? JSON.parse(raw) : null; } catch (e) { db = null; }
-    if (!db) { show('boot'); $('#boot').innerHTML = '<div class="empty"><div class="big">📱</div><p><b>مفيش بيانات على الجهاز ده.</b><br>افتح الأرشيف من الموبايل اللي سجّل الحضور.</p></div>'; return; }
-    if (!db.lock || !db.lock.hash || !db.lock.salt) {
-      show('boot');
-      $('#boot').innerHTML = '<div class="empty"><div class="big">🔐</div><p><b>مفيش رقم سري متسجل على الجهاز ده.</b><br>افتح التطبيق ← الأرشيف ← حدد رقم سري، وبعدها ارجع هنا.</p></div>';
-      return;
-    }
-    window.__localDB = db;
-    show('pinCard');
-  }
-
-  function unlockLocal() {
-    var db = window.__localDB;
-    var pin = ($('#pinInput').value || '').trim();
-    var err = $('#pinErr');
-    err.classList.remove('show');
-    if (!/^\d{4,}$/.test(pin)) { err.textContent = 'الرقم السري 4 أرقام على الأقل.'; err.classList.add('show'); return; }
-    var until = (db.lockState && db.lockState.until) || 0;
-    if (until > Date.now()) {
-      err.textContent = 'مقفول — جرب بعد ' + Math.ceil((until - Date.now()) / 1000) + ' ث.';
-      err.classList.add('show');
-      return;
-    }
-    hashPin(pin, db.lock.salt).then(function (h) {
-      if (h !== db.lock.hash) {
-        var ls = db.lockState || { fails: 0, until: 0 };
-        ls.fails = (ls.fails || 0) + 1;
-        if (ls.fails >= 5) { ls.fails = 0; ls.until = Date.now() + 30000; }
-        db.lockState = ls;
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) { /* ignore */ }
-        err.textContent = ls.until > Date.now() ? '5 محاولات غلط — القفل 30 ثانية.' : 'الرقم غلط.';
-        err.classList.add('show');
-        return;
-      }
-      unlocked = true;
-      students = {};
-      (db.students || []).forEach(function (s) { students[s.id] = { name: s.name, grade: s.grade || '' }; });
-      rows = [];
-      Object.keys(db.attendance || {}).forEach(function (day) {
-        var rec = db.attendance[day] || {};
-        Object.keys(rec).forEach(function (id) {
-          var r = rec[id];
-          if (!r || !r.ts) return;
-          var st = students[id];
-          rows.push({
-            name: (st && st.name) || r.name || 'طالب محذوف',
-            grade: st ? (st.grade || '') : '',
-            deleted: !st,
-            day: day,
-            ts: r.ts
-          });
-        });
-      });
-      rows.sort(function (a, b) { return b.ts - a.ts; });
-      $('#sourceNote').textContent = 'ده أرشيف الجهاز ده بس — البيانات متخزنة على الموبايل اللي سجّل الحضور.';
-      show('view');
-      render();
-    });
+  function print() {
+    var list = filtered();
+    if (!list.length) { toast('مفيش بيانات'); return; }
+    var head = '<div class="print-head"><h1>أرشيف الحضور</h1><p>' + list.length + ' تسجيل</p></div>';
+    var body = '<table class="arch-print-table"><thead><tr><th>الاسم</th><th>الصف</th><th>التاريخ</th><th>الوقت</th></tr></thead><tbody>' +
+      list.map(function (r) {
+        return '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.grade) + '</td><td>' + esc(r.day) + '</td><td>' + esc(isoClock(new Date(r.ts))) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+    $('#printRoot').innerHTML = head + body;
+    setTimeout(function () { window.print(); }, 200);
   }
 
   /* ---------------- التشغيل ---------------- */
-  $('#logBtn').addEventListener('click', signIn);
-  $('#logPass').addEventListener('keydown', function (e) { if (e.key === 'Enter') signIn(); });
-  $('#pinBtn').addEventListener('click', unlockLocal);
-  $('#pinInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') unlockLocal(); });
-  $('#q').addEventListener('input', render);
-  $('#daySel').addEventListener('change', render);
+  $('#logBtn').addEventListener('click', login);
+  $('#pinInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
+  $('#q').addEventListener('input', function (e) { term = e.target.value; render(); });
+  $('#daySel').addEventListener('change', function (e) { dayFilter = e.target.value; render(); });
   $('#csvBtn').addEventListener('click', csv);
+  $('#printBtn').addEventListener('click', print);
   $('#outBtn').addEventListener('click', function () {
-    if (CONFIGURED) signOut();
-    else { unlocked = false; rows = []; show('pinCard'); }
+    setToken('');
+    rows = [];
+    showLogin('');
   });
 
-  if (!CONFIGURED) {
-    loadLocal();
-    return;
-  }
-
-  getClient().then(function (c) {
-    if (!c) {
-      show('boot');
-      $('#boot').innerHTML = '<div class="empty"><div class="big">📶</div><p><b>مش قادر أحمّل مكتبة السرفر.</b><br>اتأكد من النت وجرّب تحديث الصفحة.</p></div>';
-      return;
-    }
-    return c.auth.getSession().then(function (res) {
-      session = res && res.data ? res.data.session : null;
-      if (!session) { show('loginCard'); return null; }
-      return loadServer(c);
-    });
-  }).catch(function () {
-    show('loginCard');
-  });
+  boot();
 })();
 </script>
 </body>
