@@ -1,11 +1,11 @@
 /* EduTrack service worker — app shell cache so the app opens with no internet.
    Bump CACHE_VERSION when deploying changes so a fresh cache replaces the old one. */
-var CACHE_VERSION = 'edutrack-v9';
+var CACHE_VERSION = 'edutrack-v10';
 var SHELL = [
   './',
   './index.html',
   './archive.html',
-  './edutrack-purple.css?v=9',
+  './edutrack-purple.css?v=10',
   './supabase-config.js',
   './sync.js',
   './manifest.webmanifest',
