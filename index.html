@@ -1,0 +1,2886 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#160d27">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%232563eb'/%3E%3Cg fill='%23fff'%3E%3Crect x='5' y='5' width='5' height='5' rx='1'/%3E%3Crect x='14' y='5' width='5' height='5' rx='1'/%3E%3Crect x='5' y='14' width='5' height='5' rx='1'/%3E%3Crect x='14' y='14' width='3' height='3' rx='.6'/%3E%3Crect x='19' y='14' width='2' height='2' rx='.5'/%3E%3Crect x='14' y='19' width='2' height='2' rx='.5'/%3E%3Crect x='18' y='18' width='3' height='3' rx='.6'/%3E%3C/g%3E%3C/svg%3E">
+<meta name="description" content="تسجيل حضور الطلبة بالـ QR وإشعار أولياء الأمور على واتساب">
+<title>حضور بالـ QR</title>
+<style>
+:root{
+  --bg:#eaf1ff;
+  --card:rgba(255,255,255,.66);
+  --ink:#06152e;
+  --muted:#1f3055;
+  --brand:#2563eb;
+  --brand-dark:#0f2f7d;
+  --brand-soft:rgba(37,99,235,.12);
+  --ok:#15803d;
+  --ok-soft:#e7f7ec;
+  --warn:#b45309;
+  --warn-soft:#fdf3e3;
+  --danger:#b91c1c;
+  --danger-soft:#fdecec;
+  --line:rgba(20,45,90,.12);
+  --wa:#25d366;
+  --radius:18px;
+  --glass:rgba(255,255,255,.66);
+  --glass-strong:rgba(255,255,255,.82);
+  --glass-line:rgba(255,255,255,.72);
+  --shadow:0 1px 2px rgba(16,40,90,.06), 0 10px 30px rgba(16,40,90,.10);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0; padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:"SF Arabic","Geeza Pro","Segoe UI",Tahoma,"Noto Kufi Arabic",system-ui,-apple-system,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  font-size:16px;
+  line-height:1.6;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));
+  min-height:100vh;
+}
+[hidden]{display:none !important}
+h1,h2,h3,h4{margin:0; line-height:1.35}
+p{margin:0}
+button,input,select,textarea{font-family:inherit; font-size:inherit; color:inherit}
+button{cursor:pointer; border:0; background:none}
+a{color:inherit}
+
+/* ---------- header ---------- */
+.app-header{
+  background:linear-gradient(160deg,#2563eb 0%,#1d4ed8 100%);
+  color:#fff;
+  padding:calc(18px + env(safe-area-inset-top)) 18px 18px;
+  border-radius:0 0 24px 24px;
+  box-shadow:0 6px 20px rgba(29,78,216,.20);
+}
+.app-header .brand{display:flex; align-items:center; gap:12px}
+.app-logo{
+  width:44px; height:44px; flex:0 0 44px;
+  border-radius:14px;
+  background:rgba(255,255,255,.16);
+  display:grid; place-items:center;
+  border:1px solid rgba(255,255,255,.22);
+}
+.app-logo svg{width:24px; height:24px; stroke:#fff}
+.app-header h1{font-size:20px; font-weight:700; letter-spacing:0}
+.app-header .sub{font-size:13px; opacity:.94; margin-top:2px}
+.header-stats{display:flex; gap:10px; margin-top:16px}
+.stat{
+  flex:1; background:rgba(255,255,255,.13);
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:14px; padding:10px 12px; text-align:center;
+}
+.stat b{display:block; font-size:22px; font-weight:700; line-height:1.2}
+.stat span{font-size:12px; opacity:.85}
+
+/* ---------- layout ---------- */
+main{padding:16px 14px 8px; max-width:640px; margin:0 auto}
+.tab-panel{display:none}
+.tab-panel.active{display:block; animation:fade .18s ease}
+@keyframes fade{from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:none}}
+.card{
+  background:var(--card); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:16px; margin-bottom:14px;
+  border:1px solid rgba(11,27,51,.03);
+}
+.card-title{display:flex; align-items:center; justify-content:flex-start; gap:10px; margin-bottom:12px}
+.card-title h2{font-size:16px; font-weight:700}
+.card-title .count{
+  background:var(--brand-soft); color:var(--brand-dark);
+  font-size:13px; font-weight:700; border-radius:999px; padding:3px 11px;
+}
+.section-hint{font-size:13px; color:var(--muted); margin-top:6px; line-height:1.5}
+
+/* ---------- forms ---------- */
+.field{margin-bottom:14px}
+.field label{display:block; font-size:14px; font-weight:600; margin-bottom:6px; color:#1c2f4a}
+.input{
+  width:100%; min-height:52px; padding:12px 14px;
+  border:1.5px solid var(--line); border-radius:14px;
+  background:rgba(255,255,255,.72); font-size:16px; outline:none;
+  transition:border-color .15s, background .15s;
+}
+.input:focus{border-color:var(--brand); background:#fff; box-shadow:0 0 0 4px rgba(37,99,235,.16)}
+.input::placeholder{color:#35476b}
+.input.ltr{direction:ltr; text-align:left}
+.phone-wrap{display:flex; align-items:stretch; gap:8px; direction:ltr}
+.phone-prefix{
+  display:grid; place-items:center; min-width:64px; padding:0 10px;
+  background:var(--brand-soft); color:var(--brand-dark);
+  border:1.5px solid rgba(37,99,235,.24); border-radius:14px; font-weight:700; font-size:16px;
+  direction:ltr;
+}
+.phone-wrap .input{flex:1}
+.seg{display:grid; grid-template-columns:1fr 1fr; gap:8px; background:rgba(240,245,255,.82); border-radius:14px; padding:5px}
+.seg-btn{
+  min-height:46px; border-radius:11px; font-size:16px; font-weight:700;
+  color:#24365c; background:transparent; transition:background .15s, color .15s, box-shadow .15s;
+}
+.seg-btn.active{background:#fff; color:var(--brand-dark); box-shadow:0 1px 3px rgba(11,27,51,.14)}
+.pill + .pill{margin-inline-start:6px}
+.err{color:var(--danger); font-size:13px; margin-top:6px; display:none}
+.err.show{display:block}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  width:100%; min-height:54px; padding:12px 18px;
+  border-radius:15px; font-size:17px; font-weight:700;
+  background:var(--brand); color:#fff; border:0;
+  transition:transform .08s ease, filter .15s;
+  text-decoration:none;
+}
+.btn:active{transform:scale(.985); filter:brightness(.96)}
+.btn svg{width:19px; height:19px; flex:0 0 19px}
+.btn-ghost{background:var(--brand-soft); color:var(--brand-dark)}
+.btn-quiet{background:rgba(240,245,255,.82); color:#10203d; font-weight:600}
+.btn-wa{background:var(--wa); color:#06331b; font-size:17px}
+.btn-wa svg{width:18px; height:18px; flex:0 0 18px}
+.btn-danger{background:var(--danger-soft); color:var(--danger)}
+.btn-outline{background:#fff; color:var(--brand-dark); border:1.5px solid rgba(37,99,235,.24)}
+.btn-sm{min-height:44px; font-size:15px; padding:8px 14px; width:auto; border-radius:12px}
+.btn[disabled]{opacity:.5; pointer-events:none}
+.row{display:flex; gap:10px}
+.row > *{flex:1}
+
+/* ---------- student list ---------- */
+.search-wrap{position:relative; margin-bottom:12px}
+.search-wrap svg{position:absolute; top:50%; transform:translateY(-50%); inset-inline-start:14px; width:19px; height:19px; stroke:#8fa0b8}
+.search-wrap .input{padding-inline-start:44px}
+.student{
+  display:flex; gap:12px; align-items:center;
+  padding:12px; border:1px solid var(--line); border-radius:16px;
+  background:#fff; margin-bottom:10px;
+}
+.student .thumb{
+  width:56px; height:56px; flex:0 0 56px; border-radius:12px;
+  background:rgba(238,244,255,.72); display:grid; place-items:center; overflow:hidden;
+  border:1px solid var(--line);
+}
+.student .thumb img{width:100%; height:100%; object-fit:contain; display:block}
+.student .info{flex:1; min-width:0}
+.student .name{font-weight:700; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.student .meta{font-size:13px; color:var(--muted); margin-top:2px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.student .meta .dot{opacity:.4; margin:0 6px}
+.pill{font-size:11px; padding:2px 8px; border-radius:999px; background:var(--brand-soft); color:var(--brand-dark); font-weight:700}
+.pill.ok{background:var(--ok-soft); color:var(--ok)}
+.student-actions{display:flex; gap:6px; margin-top:10px; flex-wrap:wrap}
+.icon-btn{
+  width:40px; height:40px; flex:0 0 40px; border-radius:12px;
+  display:grid; place-items:center; background:rgba(240,245,255,.82); color:#10203d;
+}
+.icon-btn svg{width:19px; height:19px}
+.icon-btn.brand{background:var(--brand-soft); color:var(--brand-dark)}
+.icon-btn.danger{background:var(--danger-soft); color:var(--danger)}
+.student-card{border:1px solid var(--line); border-radius:16px; padding:12px; margin-bottom:10px; background:#fff}
+.student-card .top{display:flex; gap:12px; align-items:center}
+.student-card .thumb{width:56px; height:56px; flex:0 0 56px; border-radius:12px; background:rgba(238,244,255,.72); display:grid; place-items:center; overflow:hidden; border:1px solid var(--line)}
+.student-card .thumb img{width:100%; height:100%; object-fit:contain; display:block}
+.student-card .info{flex:1; min-width:0}
+.student-card .name{font-weight:700; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.student-card .meta{font-size:13px; color:var(--muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.student-card .meta .dot{opacity:.4; margin:0 6px}
+.student-card .actions{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px}
+.student-card .actions .btn{min-height:44px; font-size:14px; border-radius:12px; font-weight:600; white-space:nowrap}
+.empty{
+  text-align:center; padding:26px 16px; color:var(--muted);
+  border:1.5px dashed rgba(37,99,235,.22); border-radius:16px; background:rgba(255,255,255,.72);
+}
+.empty .big{font-size:34px; line-height:1; margin-bottom:8px}
+.empty p{font-size:14px}
+.empty .btn{margin-top:14px}
+
+/* ---------- scanner ---------- */
+/* مهم: لازم صندوق الفيديو ياخد نفس نسبة الكاميرا، وإلا الصورة تتشد والماسح مبيقراش */
+#readerWrap{
+  position:relative; width:100%;
+  border-radius:20px; overflow:hidden;
+  background:#06101f; border:1px solid #0b1b33;
+  min-height:240px; max-height:56vh;
+  display:flex; align-items:center; justify-content:center;
+}
+#reader{
+  position:relative; width:100%; display:flex; align-items:center; justify-content:center;
+  background:#06101f;
+}
+#reader video{width:100% !important; height:auto !important; display:block; border-radius:0 !important; background:#06101f}
+#reader > div{border:0 !important}
+.scan-frame{position:absolute; inset:0; pointer-events:none; display:grid; place-items:center; z-index:3}
+.scan-frame .box{position:relative; width:72%; aspect-ratio:1; border-radius:16px; box-shadow:0 0 0 9999px rgba(0,0,0,.30)}
+.scan-frame .box i{position:absolute; width:34px; height:34px; border:4px solid #fff; border-radius:6px; opacity:.95}
+.scan-frame .box i:nth-child(1){top:0; inset-inline-start:0; border-width:4px 0 0 4px; border-start-start-radius:12px}
+.scan-frame .box i:nth-child(2){top:0; inset-inline-end:0; border-width:4px 4px 0 0; border-start-end-radius:12px}
+.scan-frame .box i:nth-child(3){bottom:0; inset-inline-start:0; border-width:0 0 4px 4px; border-end-start-radius:12px}
+.scan-frame .box i:nth-child(4){bottom:0; inset-inline-end:0; border-width:0 4px 4px 0; border-end-end-radius:12px}
+.scan-frame .laser{
+  position:absolute; left:6%; right:6%; top:12%; height:3px; border-radius:3px;
+  background:linear-gradient(90deg,transparent,#93c5fd,transparent);
+  box-shadow:0 0 14px rgba(147,197,253,.85);
+  animation:scanmove 2.4s ease-in-out infinite;
+}
+@keyframes scanmove{0%,100%{top:12%} 50%{top:84%}}
+.scan-hint{position:absolute; inset-inline:0; bottom:14px; text-align:center; color:#fff; font-size:13px; z-index:3; text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.cam-status{
+  display:flex; align-items:center; gap:8px; font-size:14px; color:var(--muted);
+  margin-bottom:12px; justify-content:center;
+}
+.cam-status .led{width:9px; height:9px; border-radius:50%; background:#4a5d80}
+.cam-status.on .led{background:var(--ok); box-shadow:0 0 0 4px rgba(21,128,61,.15)}
+.cam-status.on{color:var(--ok)}
+.alert{
+  border-radius:14px; padding:12px 14px; font-size:14px; line-height:1.6;
+  background:var(--warn-soft); color:#7c4a06; border:1px solid #f3ddb8; margin-bottom:12px;
+}
+.alert.danger{background:var(--danger-soft); color:#8c1c1c; border-color:#f6c9c9}
+.code-inline{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; word-break:break-all}
+#unknownCard{margin-bottom:12px}
+#unknownAsstHint{display:none}
+body:not(.teacher-mode) #unknownAsstHint{display:block}
+.manual-list .student{align-items:center}
+/* ---------- log ---------- */
+.log-row{
+  display:flex; align-items:center; gap:12px; padding:12px 0;
+  border-bottom:1px solid var(--line);
+}
+.log-row:last-child{border-bottom:0}
+.log-row .idx{
+  width:32px; height:32px; flex:0 0 32px; border-radius:10px;
+  background:var(--brand-soft); color:var(--brand-dark);
+  display:grid; place-items:center; font-weight:700; font-size:14px;
+}
+.log-row .who{flex:1; min-width:0}
+.log-row .who b{display:block; font-size:15px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.log-row .who span{font-size:12.5px; color:var(--muted)}
+.log-row .time{font-size:14px; font-weight:700; color:var(--brand-dark); direction:ltr; white-space:nowrap}
+.big-count{
+  display:flex; align-items:baseline; gap:8px; justify-content:center;
+  padding:6px 0 14px;
+}
+.big-count b{font-size:36px; font-weight:800; color:var(--brand); line-height:1}
+.big-count span{font-size:14px; color:var(--muted)}
+.big-count b.out{color:var(--warn)}
+.bc-sep{color:#4a5d80; font-weight:400; margin:0 2px}
+.class-group{margin-bottom:16px}
+.class-group:last-child{margin-bottom:0}
+.class-head{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 12px; background:var(--brand-soft); border-radius:12px; margin-bottom:2px}
+.class-name{font-weight:800; font-size:15px; color:var(--brand-dark)}
+.class-counts{display:flex; gap:6px; align-items:center}
+.c-in, .c-out{background:#fff; border-radius:999px; padding:2px 9px; font-size:12px; font-weight:700; white-space:nowrap}
+.c-in{color:var(--ok)}
+.c-out{color:var(--warn)}
+.absent-head{font-size:12px; font-weight:700; color:var(--muted); margin:10px 4px 0}
+.log-row.absent .who b{font-weight:600; color:#10203d}
+.idx.out{background:var(--danger-soft); color:var(--danger); font-size:15px}
+.tag-out{font-size:12px; font-weight:700; color:var(--danger); background:var(--danger-soft); border-radius:999px; padding:3px 10px; white-space:nowrap}
+
+/* ---------- tabbar ---------- */
+.tabbar{
+  position:fixed; inset-inline:0; bottom:0; z-index:30;
+  display:grid; grid-template-columns:repeat(3,1fr);
+  background:rgba(255,255,255,.72);
+  backdrop-filter:saturate(1.6) blur(12px);
+  border-top:1px solid var(--line);
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+  box-shadow:0 -6px 24px rgba(11,27,51,.06);
+}
+.tabbar button{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  min-height:58px; border-radius:14px; color:#1f3055; font-size:12px; font-weight:600;
+  transition:color .15s, background .15s;
+}
+.tabbar button svg{width:23px; height:23px; stroke:currentColor; fill:none; stroke-width:1.7}
+.tabbar button.active{color:var(--brand-dark); background:var(--brand-soft)}
+.tabbar .badge{
+  position:absolute; top:6px; inset-inline-end:22%;
+  min-width:17px; height:17px; padding:0 4px; border-radius:999px;
+  background:var(--brand); color:#fff; font-size:10px; font-weight:700;
+  display:none; place-items:center;
+}
+.tabbar .has-badge .badge{display:grid}
+
+/* ---------- overlay / confirm ---------- */
+.overlay{
+  position:fixed; inset:0; z-index:60;
+  background:rgba(9,22,45,.42);
+  backdrop-filter:blur(3px);
+  display:flex; align-items:flex-end; justify-content:center;
+  padding:0;
+}
+@media (min-width:520px){ .overlay{align-items:center; padding:20px} }
+.sheet{
+  background:#fff; width:100%; max-width:480px;
+  border-radius:24px 24px 0 0;
+  padding:20px 18px calc(20px + env(safe-area-inset-bottom));
+  max-height:94vh; overflow-y:auto;
+  animation:sheetin .22s cubic-bezier(.2,.8,.3,1);
+}
+@media (min-width:520px){ .sheet{border-radius:24px} }
+@keyframes sheetin{from{transform:translateY(24px); opacity:.6} to{transform:none; opacity:1}}
+.sheet-handle{width:44px; height:5px; border-radius:99px; background:rgba(20,45,90,.12); margin:0 auto 14px}
+.confirm-head{text-align:center; padding:6px 0 14px}
+.confirm-head .tick{
+  width:78px; height:78px; margin:0 auto 12px; border-radius:50%;
+  display:grid; place-items:center; background:var(--ok-soft); color:var(--ok);
+  animation:pop .3s cubic-bezier(.2,1.4,.4,1);
+}
+.confirm-head .tick svg{width:42px; height:42px; stroke:currentColor; fill:none; stroke-width:2.6}
+.confirm-head.amber .tick{background:var(--warn-soft); color:var(--warn)}
+.confirm-head.red .tick{background:var(--danger-soft); color:var(--danger)}
+@keyframes pop{0%{transform:scale(.6); opacity:0} 100%{transform:scale(1); opacity:1}}
+.confirm-head h2{font-size:22px; font-weight:800}
+.confirm-head .who{font-size:15px; color:var(--muted); margin-top:4px}
+.confirm-head .when{font-size:15px; color:var(--ink); font-weight:700; margin-top:2px}
+.msgbox{
+  background:rgba(240,246,255,.72); border:1px dashed rgba(37,99,235,.28); border-radius:14px;
+  padding:12px 14px; font-size:15px; line-height:1.7; color:#14263f;
+  margin:4px 0 14px; user-select:all; -webkit-user-select:all; word-break:break-word;
+}
+.msg-label{font-size:12.5px; color:var(--muted); margin-bottom:6px; display:flex; justify-content:space-between; align-items:center}
+.sheet .btn{margin-bottom:10px}
+.sheet .btn:last-child{margin-bottom:0}
+.sheet-note{font-size:12.5px; color:var(--muted); text-align:center; margin-top:2px}
+.modal-title{font-size:18px; font-weight:800; margin-bottom:14px; text-align:center}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed; inset-inline:0; bottom:calc(96px + env(safe-area-inset-bottom));
+  display:flex; justify-content:center; z-index:80; pointer-events:none;
+}
+.toast span{
+  background:#0b1b33; color:#fff; font-size:14px; font-weight:600;
+  padding:10px 18px; border-radius:999px; box-shadow:0 8px 24px rgba(0,0,0,.22);
+  opacity:0; transform:translateY(10px); transition:opacity .2s, transform .2s;
+}
+.toast.show span{opacity:1; transform:none}
+
+/* ---------- print ---------- */
+.print-root{display:none}
+/* ============================================================
+   BLUE GLASS SKIN — أسطح زجاجية شفافة مع blur حقيقي
+   ============================================================ */
+body{ background:transparent; }
+
+/* خلفية زرقاء قوية — الزجاج بيبان من خلالها */
+body::before{
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(660px 470px at 94% 0%, #3b82f6 0%, rgba(59,130,246,0) 58%),
+    radial-gradient(560px 430px at 2% 15%, #60a5fa 0%, rgba(96,165,250,0) 58%),
+    radial-gradient(720px 520px at 56% 102%, #2563eb 0%, rgba(37,99,235,0) 58%),
+    radial-gradient(440px 340px at 20% 50%, #7cb0ff 0%, rgba(124,176,255,0) 62%),
+    radial-gradient(400px 320px at 88% 66%, #93c5fd 0%, rgba(147,197,253,0) 62%),
+    linear-gradient(172deg,#e8f1ff 0%,#c6daff 48%,#dbe8ff 100%);
+}
+
+/* الأسطح الزجاجية: شفافية حقيقية + blur قوي + حد خفيف */
+.card, .student-card, .student, .empty, .msgbox{
+  background:linear-gradient(180deg, rgba(247,251,255,.40) 0%, rgba(226,239,255,.24) 100%);
+  -webkit-backdrop-filter:blur(34px) saturate(200%);
+  backdrop-filter:blur(34px) saturate(200%);
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 18px 40px rgba(16,44,110,.18), inset 0 1px 0 rgba(255,255,255,.98);
+}
+.empty{border:1.5px dashed rgba(37,99,235,.40)}
+
+/* الهيدر: زجاج أزرق غامق (النص الأبيض محتاج خلفية غامقة) */
+.app-header{
+  background:linear-gradient(160deg, rgba(37,99,235,.93) 0%, rgba(20,48,124,.96) 100%);
+  -webkit-backdrop-filter:blur(22px) saturate(170%);
+  backdrop-filter:blur(22px) saturate(170%);
+  border-bottom:1px solid rgba(255,255,255,.30);
+  box-shadow:0 12px 34px rgba(20,50,120,.24);
+}
+.app-logo{ background:rgba(255,255,255,.20); border-color:rgba(255,255,255,.34); }
+.stat{
+  background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.30);
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+}
+
+/* التبويبات السفلية */
+.tabbar{
+  background:linear-gradient(180deg, rgba(243,249,255,.94) 0%, rgba(226,239,255,.87) 100%);
+  -webkit-backdrop-filter:blur(36px) saturate(190%);
+  backdrop-filter:blur(36px) saturate(190%);
+  -webkit-transform:translateZ(0); transform:translateZ(0);
+  border-top:1px solid rgba(255,255,255,.95);
+  box-shadow:0 -10px 30px rgba(16,40,90,.14);
+}
+.tabbar button{ color:#2b3d63; }
+.tabbar button.active{ background:rgba(255,255,255,.72); color:var(--brand-dark); }
+
+/* الحقول */
+.input{
+  background:rgba(255,255,255,.46);
+  border:1.5px solid rgba(255,255,255,.95);
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+}
+.input:focus{ background:rgba(255,255,255,.82); border-color:var(--brand); box-shadow:0 0 0 4px rgba(37,99,235,.18); }
+.phone-prefix{ background:rgba(255,255,255,.60); border-color:rgba(255,255,255,.95); color:#0b2a6b; }
+.seg{ background:rgba(255,255,255,.30); border:1px solid rgba(255,255,255,.85); }
+.seg-btn.active{ background:rgba(255,255,255,.92); color:var(--brand-dark); box-shadow:0 2px 10px rgba(16,40,90,.16); }
+
+/* الأزرار */
+.btn{
+  background:linear-gradient(180deg,#3b82f6 0%,#2563eb 100%);
+  box-shadow:0 8px 22px rgba(37,99,235,.32), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.btn-ghost{ background:rgba(255,255,255,.55); color:#0b2a6b; box-shadow:none; border:1px solid rgba(255,255,255,.9); }
+.btn-quiet{
+  background:rgba(255,255,255,.52); color:#10203d;
+  border:1px solid rgba(255,255,255,.95); box-shadow:0 2px 10px rgba(16,40,90,.10);
+  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+}
+.btn-outline{ background:rgba(255,255,255,.40); border:1.5px solid rgba(15,47,125,.45); color:var(--brand-dark); box-shadow:none; }
+.btn-danger{ background:rgba(255,255,255,.55); color:#a11414; box-shadow:none; border:1px solid rgba(161,20,20,.30); }
+.btn-wa{
+  background:linear-gradient(180deg,#3ee27f 0%,#22c55e 100%); color:#06331b;
+  box-shadow:0 8px 20px rgba(34,197,94,.30), inset 0 1px 0 rgba(255,255,255,.40);
+}
+
+/* الشرائح */
+.pill{ background:rgba(255,255,255,.66); color:#0b2a6b; border:1px solid rgba(255,255,255,.9); }
+.pill.ok{ background:rgba(220,252,231,.85); color:#0d5c2c; border:1px solid rgba(21,128,61,.28); }
+.count{ background:rgba(255,255,255,.72); color:#0b2a6b; border:1px solid rgba(255,255,255,.9); }
+.icon-btn{ background:rgba(255,255,255,.55); color:#10203d; border:1px solid rgba(255,255,255,.9); }
+.icon-btn.brand{ background:rgba(255,255,255,.66); color:#0b2a6b; }
+.icon-btn.danger{ background:rgba(255,255,255,.60); color:#a11414; }
+
+/* السجل */
+.class-head{
+  background:linear-gradient(180deg, rgba(255,255,255,.52) 0%, rgba(255,255,255,.34) 100%);
+  border:1px solid rgba(255,255,255,.92);
+  -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
+}
+.c-in, .c-out{ background:rgba(255,255,255,.90); }
+
+/* التنبيهات والورق */
+.alert{
+  background:linear-gradient(180deg, rgba(255,246,232,.94), rgba(255,246,232,.86));
+  border-color:rgba(180,83,9,.30);
+  -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+}
+.alert.danger{
+  background:linear-gradient(180deg, rgba(255,240,240,.94), rgba(255,240,240,.86));
+  border-color:rgba(185,28,28,.28);
+}
+.msgbox{ background:rgba(255,255,255,.46); border-color:rgba(37,99,235,.34); }
+.sheet{
+  background:linear-gradient(180deg, rgba(255,255,255,.72) 0%, rgba(255,255,255,.56) 100%);
+  -webkit-backdrop-filter:blur(34px) saturate(190%);
+  backdrop-filter:blur(34px) saturate(190%);
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 -14px 46px rgba(10,30,70,.26);
+}
+.overlay{ background:rgba(9,22,45,.38); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+.student-card .thumb, .student .thumb{ background:rgba(255,255,255,.92); border-color:rgba(255,255,255,.95); }
+.student-card .actions .btn, .btn-sm{ box-shadow:none; }
+
+/* ---------- زر رسالة الواتساب + ورقتها ---------- */
+.app-header{ position:relative; }
+.tpl-open{
+  position:absolute; inset-inline-end:16px; top:calc(16px + env(safe-area-inset-top));
+  width:42px; height:42px; border-radius:14px; display:grid; place-items:center;
+  background:rgba(255,255,255,.22); border:1px solid rgba(255,255,255,.45); color:#fff;
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+}
+.tpl-open svg{ width:22px; height:22px; }
+.tpl-open:active{ transform:scale(.96); }
+.app-header .brand > div{ padding-inline-end:42px; }
+.tpl-tokens{ display:flex; flex-wrap:wrap; gap:8px; margin:-4px 0 16px; }
+.tpl-tokens .pill{
+  font-size:12px; padding:7px 10px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;
+  border:1px solid rgba(255,255,255,.95); background:rgba(255,255,255,.66); color:#0b2a6b;
+}
+.tpl-tokens .pill code{ font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; direction:ltr; opacity:.72; }
+.input.tpl-area{ min-height:112px; line-height:1.9; padding:12px 14px; resize:vertical; }
+.tpl-preview{ font-size:15px; line-height:1.8; margin:0 0 16px; }
+
+/* لو المتصفح مش بيدعم الـ blur، الزجاج يبقى شبه معتم والنص يفضل مقروء */
+@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+  .card, .student-card, .student, .empty, .msgbox, .sheet, .tabbar, .btn-quiet{
+    background:rgba(255,255,255,.94);
+  }
+}
+
+@media print{
+  html,body{background:#fff !important; padding:0 !important}
+  body::before{display:none !important}
+  body > *:not(.print-root){display:none !important}
+  .print-root{display:block !important}
+  @page{size:A4; margin:8mm}
+  .print-head{text-align:center; margin-bottom:5mm}
+  .print-head h1{font-size:16pt; margin-bottom:1mm}
+  .print-head p{font-size:9pt; color:#444}
+  .qr-grid{display:grid; grid-template-columns:1fr 1fr; gap:4mm}
+  .qr-card{
+    background:#fff !important; backdrop-filter:none !important;
+    border:1px dashed #999; border-radius:3mm; padding:3mm;
+    text-align:center; break-inside:avoid; page-break-inside:avoid;
+  }
+  .qr-card img{width:36mm; height:36mm; display:block; margin:0 auto 1.5mm; image-rendering:pixelated}
+  .qr-card .pname{font-size:12pt; font-weight:700; line-height:1.2}
+  .qr-card .pgrade{font-size:8.5pt; color:#333; line-height:1.2}
+  .qr-card .pnote{font-size:7pt; color:#666; margin-top:1mm; line-height:1.2}
+  .qr-card .ptoken{font-size:6pt; color:#aaa; direction:ltr; letter-spacing:.4px; line-height:1.2; margin-top:.5mm}
+}
+.acc-row{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,.10); font-size:14px}
+.acc-row:last-of-type{border-bottom:0}
+.acc-row b{font-weight:700; max-width:65%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+#accountCard .row{gap:8px}
+#accountCard .btn{min-height:48px; font-size:15px}
+</style>
+<link rel="stylesheet" href="edutrack-purple.css?v=6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EduTrack">
+</head>
+<body>
+
+<header class="app-header">
+  <button class="tpl-open teacher-only" id="tplOpen" type="button" aria-label="تعديل رسالة واتساب" title="تعديل رسالة واتساب">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 11.5a8.4 8.4 0 0 1-8.6 8.4 9.4 9.4 0 0 1-3.3-.6L3.5 21l1.7-5.1A8.4 8.4 0 0 1 12.4 3.1 8.4 8.4 0 0 1 21 11.5z"></path>
+      <path d="M9.6 13.6l.4-2.2 4-4 1.8 1.8-4 4z"></path>
+    </svg>
+  </button>
+  <div class="brand">
+    <div class="app-logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+        <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+        <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+        <path d="M14 14h3v3h-3zM19.5 14h1.5M14 19.5V21M18 18h3v3h-1.5"></path>
+      </svg>
+    </div>
+    <div>
+      <h1>حضور بالـ QR</h1>
+      <div class="sub">امسح الكود، سجّل الحضور، وابعت لولي الأمر</div>
+    </div>
+  </div>
+  <button class="mode-chip" id="modeChip" type="button">وضع المساعد</button>
+  <div class="header-stats">
+    <div class="stat"><b id="statStudents">0</b><span>طالب</span></div>
+    <div class="stat"><b id="statPresent">0</b><span>حاضر اليوم</span></div>
+    <div class="stat"><b id="statAbsent">0</b><span>لم يسجّل</span></div>
+  </div>
+</header>
+<main>
+
+<section id="panel-dash" class="dash-panel" aria-label="لوحة التحكم">
+
+  <div class="dash-hero">
+    <div class="dash-hero-badge" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 8.5 12 4l10 4.5-10 4.5L2 8.5z"></path>
+        <path d="M6 10.8V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.2"></path>
+        <path d="M22 8.5v6"></path>
+      </svg>
+    </div>
+    <div class="dash-hero-text">
+      <h2>مرحبًا بك في نظام الحضور والغياب</h2>
+      <p>إدارة ذكية .. لمدرسة أكثر تنظيمًا</p>
+    </div>
+  </div>
+
+  <div class="dash-stats">
+    <div class="d-card d-stat">
+      <span class="d-ico purple" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20"></path><circle cx="9" cy="7" r="3.4"></circle><path d="M22 20v-1.5a4 4 0 0 0-3-3.85"></path><path d="M16.5 3.8a3.4 3.4 0 0 1 0 6.4"></path></svg>
+      </span>
+      <div><b id="dTotal">0</b><span>إجمالي الطلاب</span></div>
+    </div>
+    <div class="d-card d-stat">
+      <span class="d-ico green" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"></path></svg>
+      </span>
+      <div><b id="dPresent">0</b><span>حاضر اليوم</span></div>
+    </div>
+    <div class="d-card d-stat">
+      <span class="d-ico red" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg>
+      </span>
+      <div><b id="dAbsent">0</b><span>غائب اليوم</span></div>
+    </div>
+    <div class="d-card d-stat">
+      <span class="d-ico amber" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 1 9-9"></path><path d="M12 12l4.5-3.5"></path><path d="M21 12h-3"></path></svg>
+      </span>
+      <div><b id="dRate">0%</b><span>نسبة الحضور</span></div>
+    </div>
+  </div>
+
+  <div class="dash-row">
+    <div class="d-card d-chart">
+      <h3>إحصائيات الحضور</h3>
+      <div class="d-donut-wrap">
+        <div class="d-ring" id="dRing"><b id="dRingLabel">0%</b><span>معدل الحضور</span></div>
+        <ul class="d-legend">
+          <li><i class="green"></i><span>حاضر</span><b id="dLegendPresent">0</b></li>
+          <li><i class="red"></i><span>غائب</span><b id="dLegendAbsent">0</b></li>
+        </ul>
+      </div>
+    </div>
+    <div class="d-card d-activity-card">
+      <h3>أحدث الأنشطة</h3>
+      <div id="dActivity"></div>
+    </div>
+  </div>
+
+</section>
+
+  <!-- ===================== الطلبة ===================== -->
+  <section id="panel-students" class="tab-panel active" aria-labelledby="tabbtn-students">
+
+    <div class="card teacher-only" id="addCard">
+      <div class="card-title">
+        <h2 id="formTitle">إضافة طالب</h2>
+        <button class="btn btn-sm btn-quiet" id="cancelEdit" hidden>إلغاء التعديل</button>
+      </div>
+      <div class="alert" id="cardNote" hidden></div>
+      <form id="studentForm" novalidate autocomplete="off">
+        <div class="field">
+          <label for="fName">الاسم</label>
+          <input class="input" id="fName" name="name" type="text" placeholder="مثال: أحمد محمود علي" maxlength="60" required>
+          <div class="err" id="errName">اكتب اسم الطالب.</div>
+        </div>
+        <div class="field">
+          <label>النوع</label>
+          <div class="seg" id="fGender" role="group" aria-label="النوع">
+            <button type="button" class="seg-btn active" data-gender="m">طالب</button>
+            <button type="button" class="seg-btn" data-gender="f">طالبة</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="fGrade">الصف</label>
+          <input class="input" id="fGrade" name="grade" type="text" placeholder="مثال: الأول الثانوي" maxlength="40" list="gradeList">
+          <datalist id="gradeList">
+            <option value="الأول الثانوي"></option>
+            <option value="الثاني الثانوي"></option>
+            <option value="الثالث الثانوي"></option>
+          </datalist>
+        </div>
+        <div class="field">
+          <label for="fPhone">رقم ولي الأمر (واتساب)</label>
+          <div class="phone-wrap">
+            <div class="phone-prefix">+20</div>
+            <input class="input ltr" id="fPhone" name="phone" type="tel" inputmode="tel"
+                   placeholder="1012345678" maxlength="16" required>
+          </div>
+          <div class="err" id="errPhone">اكتب رقم ولي الأمر (8 أرقام على الأقل).</div>
+          <p class="section-hint">لو كتبت الرقم من غير كود الدولة، هنضيف <b>20</b> تلقائيًا.</p>
+        </div>
+        <button class="btn" type="submit" id="submitBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+          <span id="submitLabel">إضافة الطالب</span>
+        </button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <h2>قائمة الطلبة</h2>
+        <span class="count" id="studentsCount">0</span>
+      </div>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+        <input class="input" id="searchInput" type="search" placeholder="ابحث بالاسم أو الصف أو الرقم">
+      </div>
+      <div id="studentsList"></div>
+      <button class="btn btn-outline" id="printAllBtn" style="margin-top:6px" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"></path><path d="M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8" rx="1"></rect></svg>
+        طباعة كل الأكواد
+      </button>
+    </div>
+  </section>
+
+  <!-- ===================== سكان ===================== -->
+  <section id="panel-scan" class="tab-panel" aria-labelledby="tabbtn-scan">
+    <div class="card">
+      <div class="card-title">
+        <h2>مسح كود الطالب</h2>
+        <span class="pill" id="camPill">الكاميرا مغلقة</span>
+      </div>
+
+      <div id="camAlert" class="alert" hidden></div>
+
+      <div id="unknownCard" hidden>
+        <div class="alert danger" id="unknownMsg">
+          <b>الكارت ده مش مسجل.</b><br>
+          الكود <b id="unknownCode" dir="ltr" class="code-inline"></b> مش متسجل عند أي طالب في التطبيق.
+        </div>
+        <button class="btn btn-danger teacher-only" id="unknownRegisterBtn" type="button">تسجيل الكارت ده؟</button>
+        <p class="section-hint" id="unknownAsstHint" style="text-align:center">تسجيل كارت جديد محتاج وضع المستر.</p>
+      </div>
+
+      <div id="readerWrap">
+        <div id="reader"></div>
+        <div class="scan-frame" id="scanFrame" aria-hidden="true">
+          <div class="box"><i></i><i></i><i></i><i></i><div class="laser"></div></div>
+        </div>
+        <div class="scan-hint" id="scanHint">وجّه الكاميرا ناحية كود الطالب</div>
+      </div>
+
+      <div class="cam-status" id="camStatus" style="margin-top:12px">
+        <span class="led"></span><span id="camStatusText">جاهز للتشغيل</span>
+      </div>
+
+      <button class="btn" id="startCamBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"></path><rect x="1" y="5" width="15" height="14" rx="2"></rect></svg>
+        تشغيل الكاميرا
+      </button>
+      <button class="btn btn-quiet" id="stopCamBtn" hidden>إيقاف الكاميرا</button>
+      <p class="section-hint" style="text-align:center">الكاميرا تحتاج تشغيل الصفحة على HTTPS أو على جهازك مباشرة.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <h2>تسجيل يدوي</h2>
+        <span class="pill">بدون كاميرا</span>
+      </div>
+      <p class="section-hint" style="margin-bottom:10px">لو الكاميرا مش شغالة، اختار الطالب من القائمة وسجّل حضوره.</p>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+        <input class="input" id="manualSearch" type="search" placeholder="ابحث عن طالب">
+      </div>
+      <div id="manualList" class="manual-list"></div>
+    </div>
+  </section>
+
+  <!-- ===================== السجل ===================== -->
+  <section id="panel-log" class="tab-panel" aria-labelledby="tabbtn-log">
+    <div class="card">
+      <div class="card-title">
+        <h2 id="logDate">حضور اليوم</h2>
+        <span class="count" id="logCount">0</span>
+      </div>
+      <div class="big-count">
+        <b id="logBigCount">0</b><span>حاضر من <span id="logTotal">0</span></span>
+        <span class="bc-sep">•</span>
+        <b class="out" id="logAbsentBig">0</b><span>غائب</span>
+      </div>
+      <div id="logList"></div>
+      <button class="btn btn-ghost" id="copyLogBtn" style="margin-top:14px" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>
+        نسخ القائمة كنص
+      </button>
+      <button class="btn btn-ghost" id="copyAbsentBtn" style="margin-top:10px" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"></path><path d="M4 6l1.2 1.2L7.5 5"></path><path d="M4 12l1.2 1.2L7.5 11"></path><path d="M4 18l1.2 1.2L7.5 17"></path></svg>
+        نسخ قائمة الغياب
+      </button>
+    </div>
+  </section>
+
+  <!-- ===================== الأرشيف ===================== -->
+  <section id="panel-archive" class="tab-panel" aria-labelledby="tabbtn-archive">
+
+    <div class="card" id="archSetup" hidden>
+      <div class="card-title"><h2>الأرشيف مقفول برقم سري</h2></div>
+      <p class="section-hint">حدد رقم سري من 4 أرقام على الأقل. الرقم ده قفل للواجهة على الجهاز، مش تشفير للملفات.</p>
+      <div class="field">
+        <label for="archNewPin">الرقم السري</label>
+        <input class="input ltr" id="archNewPin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="••••">
+      </div>
+      <div class="field">
+        <label for="archNewPin2">تأكيد الرقم السري</label>
+        <input class="input ltr" id="archNewPin2" type="password" inputmode="numeric" autocomplete="new-password" placeholder="••••">
+      </div>
+      <div class="err" id="archSetupErr" hidden></div>
+      <button class="btn" id="archSetPinBtn" type="button">حفظ الرقم السري</button>
+    </div>
+
+    <div class="card" id="archLock" hidden>
+      <div class="arch-lock-head">
+        <span class="arch-lock-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2.5"></rect><path d="M8 10V7.5a4 4 0 0 1 8 0V10"></path></svg>
+        </span>
+        <h2>دخول المستر</h2>
+        <p>الرقم السري بيفتح الأرشيف والسجل الكامل والتصدير والطباعة والتعديل.</p>
+      </div>
+      <div class="field">
+        <label for="archPin">الرقم السري</label>
+        <input class="input ltr" id="archPin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
+      </div>
+      <div class="err" id="archLockErr" hidden></div>
+      <button class="btn" id="archUnlockBtn" type="button">دخول</button>
+      <button class="btn btn-quiet" id="archForgotBtn" type="button" style="margin-top:10px">نسيت الرقم السري؟</button>
+      <div class="msgbox" id="archForgotBox" hidden style="margin-top:12px">
+        <p><b>مفيش استرجاع للرقم السري.</b></p>
+        <p>لو نسيته، الطريقة الوحيدة هي إعادة تعيين القفل بمسح الأرشيف كله من على الجهاز. بيانات الطلبة مش بتتمسح، لكن سجلات الحضور القديمة بتتمسح نهائي.</p>
+        <button class="btn btn-danger" id="archResetBtn" type="button" style="margin-top:10px">مسح الأرشيف وإعادة التعيين</button>
+      </div>
+    </div>
+
+    <div id="archMain" hidden>
+      <div class="card">
+        <div class="card-title">
+          <h2>أرشيف الحضور</h2>
+          <span class="count" id="archCount">0</span>
+        </div>
+        <div class="arch-toolbar">
+          <button class="btn" id="archCsvBtn" type="button">تصدير CSV</button>
+          <button class="btn btn-quiet" id="archPrintBtn" type="button">طباعة</button>
+          <button class="btn btn-quiet" id="archLockNowBtn" type="button">خروج من وضع المستر</button>
+        </div>
+        <div id="archList"></div>
+      </div>
+
+      <div class="card teacher-only" id="archiveLinkCard">
+        <div class="card-title"><h2>لينك الأرشيف</h2></div>
+        <p class="section-hint">ده لينك الأرشيف لوحده: بيتفتح من أي جهاز، وبيطلب حساب المدرس. التطبيق نفسه يفضل للمساعد يمسح ويسجل بس.</p>
+        <div class="row" style="margin-top:10px">
+          <input class="input ltr" id="archLinkInput" readonly>
+        </div>
+        <button class="btn btn-quiet" id="archLinkCopy" type="button" style="margin-top:10px">نسخ اللينك</button>
+      </div>
+
+      <div class="card teacher-only" id="accountCard">
+        <div class="card-title"><h2>حساب المستر</h2><span class="count" id="accountState">…</span></div>
+        <div id="accountBody"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><h2>إعدادات الأرشيف</h2></div>
+        <div class="field">
+          <label for="archTtl">مدة ظهور التسجيل في الشاشة الحية (دقايق)</label>
+          <input class="input ltr" id="archTtl" type="number" min="1" max="1440" step="1" inputmode="numeric">
+          <p class="section-hint">بعد المدة دي التسجيل يختفي من شاشة الحضور والسجل الحي، لكن يفضل محفوظ هنا.</p>
+        </div>
+        <button class="btn btn-quiet" id="archTtlSave" type="button">حفظ المدة</button>
+
+        <div class="arch-sep"></div>
+        <div class="field">
+          <label for="archOldPin">الرقم السري الحالي</label>
+          <input class="input ltr" id="archOldPin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
+        </div>
+        <div class="field">
+          <label for="archChgPin">الرقم السري الجديد</label>
+          <input class="input ltr" id="archChgPin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="••••">
+        </div>
+        <div class="err" id="archChgErr" hidden></div>
+        <button class="btn btn-quiet" id="archChgBtn" type="button">تغيير الرقم السري</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+<aside class="dash-side" aria-label="تنقل سريع">
+  <div class="dash-side-brand">
+    <span class="dash-side-logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5 12 4l10 4.5-10 4.5L2 8.5z"></path><path d="M6 10.8V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.2"></path></svg>
+    </span>
+    <div><b>EduTrack</b><span>نظام الحضور والغياب</span></div>
+  </div>
+  <nav class="dash-side-nav">
+    <button type="button" class="side-link active" data-side="dash">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.6"></rect><rect x="14" y="3" width="7" height="7" rx="1.6"></rect><rect x="3" y="14" width="7" height="7" rx="1.6"></rect><rect x="14" y="14" width="7" height="7" rx="1.6"></rect></svg>
+      <span>لوحة التحكم</span>
+    </button>
+    <button type="button" class="side-link" data-side="students">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20"></path><circle cx="9" cy="7" r="3.4"></circle><path d="M22 20v-1.5a4 4 0 0 0-3-3.85"></path><path d="M16.5 3.8a3.4 3.4 0 0 1 0 6.4"></path></svg>
+      <span>الطلبة</span>
+    </button>
+    <button type="button" class="side-link" data-side="scan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2"></path><path d="M16 4h2a2 2 0 0 1 2 2v2"></path><path d="M20 16v2a2 2 0 0 1-2 2h-2"></path><path d="M8 20H6a2 2 0 0 1-2-2v-2"></path><path d="M4 12h16"></path></svg>
+      <span>سكان</span>
+    </button>
+    <button type="button" class="side-link" data-side="log">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12"></path><path d="M8 12h12"></path><path d="M8 18h12"></path><path d="M3.5 6h.01"></path><path d="M3.5 12h.01"></path><path d="M3.5 18h.01"></path></svg>
+      <span>السجل</span>
+    <button type="button" class="side-link" data-side="archive">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2.5"></rect><path d="M8 10V7.5a4 4 0 0 1 8 0V10"></path></svg>
+      <span>الأرشيف</span>
+    </button>
+  </nav>
+</aside>
+
+
+<nav class="tabbar" role="tablist">
+  <button id="tabbtn-students" class="active" data-tab="students" role="tab">
+    <span class="badge" id="badgeStudents">0</span>
+    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20"></path><circle cx="9" cy="7" r="3.4"></circle><path d="M22 20v-1.5a4 4 0 0 0-3-3.85"></path><path d="M16.5 3.8a3.4 3.4 0 0 1 0 6.4"></path></svg>
+    الطلبة
+  </button>
+  <button id="tabbtn-scan" data-tab="scan" role="tab">
+    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6.5" height="6.5" rx="1.5"></rect><rect x="14.5" y="3" width="6.5" height="6.5" rx="1.5"></rect><rect x="3" y="14.5" width="6.5" height="6.5" rx="1.5"></rect><path d="M14.5 14.5H17v2.5h-2.5zM20 14.5h1M14.5 20v1M18 18h3v3h-1.5"></path></svg>
+    سكان
+  </button>
+  <button id="tabbtn-log" data-tab="log" role="tab">
+    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"></path><path d="M3 6h.01M3 12h.01M3 18h.01"></path></svg>
+    السجل
+  </button>
+  <button id="tabbtn-archive" data-tab="archive" role="tab">
+    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2.5"></rect><path d="M8 10V7.5a4 4 0 0 1 8 0V10"></path></svg>
+    الأرشيف
+  </button>
+</nav>
+
+<!-- ============ WhatsApp message template ============ -->
+<div class="overlay" id="tplOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="tplTitle">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h2 class="modal-title" id="tplTitle">رسالة واتساب</h2>
+    <p class="section-hint" style="margin-bottom:16px">اكتب الرسالة اللي بتتبعت لولي الأمر. الكلمات اللي بين قوسين بتتحول لوحدها لبيانات الطالب.</p>
+    <div class="field">
+      <label for="tplText">نص الرسالة</label>
+      <textarea class="input tpl-area" id="tplText" rows="4" maxlength="400" spellcheck="false"></textarea>
+    </div>
+    <div class="tpl-tokens" id="tplTokens" aria-label="إدراج كلمة">
+      <button type="button" class="pill" data-token="{name}">الاسم <code>{name}</code></button>
+      <button type="button" class="pill" data-token="{type}">طالب/طالبة <code>{type}</code></button>
+      <button type="button" class="pill" data-token="{class}">الصف <code>{class}</code></button>
+      <button type="button" class="pill" data-token="{date}">التاريخ <code>{date}</code></button>
+      <button type="button" class="pill" data-token="{time}">وقت الحضور <code>{time}</code></button>
+      <button type="button" class="pill" data-token="{school}">المدرسة <code>{school}</code></button>
+    </div>
+    <div class="field">
+      <label for="tplSchool">اسم المدرسة (اختياري)</label>
+      <input class="input" id="tplSchool" type="text" maxlength="60" placeholder="مثال: مدرسة النور الثانوية">
+    </div>
+    <div class="field">
+      <label>معاينة الرسالة</label>
+      <div class="msgbox tpl-preview" id="tplPreview"></div>
+    </div>
+    <button class="btn" id="tplSave" type="button">حفظ الرسالة</button>
+    <button class="btn btn-quiet" id="tplReset" type="button" style="margin-top:10px">إرجاع الرسالة الأصلية</button>
+    <button class="btn btn-quiet" id="tplClose" type="button" style="margin-top:10px">إغلاق</button>
+  </div>
+</div>
+
+<!-- ============ confirmation sheet ============ -->
+<div class="overlay" id="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+  <div class="sheet" id="sheet">
+    <div class="sheet-handle"></div>
+    <div class="confirm-head" id="ovHead">
+      <div class="tick" id="ovTick">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" id="ovTickPath"><path d="M4 12.5l5.5 5.5L20 6.5"></path></svg>
+      </div>
+      <h2 id="ovTitle">تم تسجيل الحضور</h2>
+      <div class="who" id="ovWho"></div>
+      <div class="when" id="ovWhen"></div>
+    </div>
+    <div class="msg-label" id="ovMsgLabel"><span>نص الرسالة لولي الأمر</span><span id="ovPhone" dir="ltr" style="color:#3d4d48"></span></div>
+    <div class="msgbox" id="ovMsg"></div>
+    <a class="btn btn-wa" id="ovWa" href="#" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2m0 18.15a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.27.86 5.82 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.23 8.23m4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.79.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.15-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.16 0-.43.06-.66.31-.22.25-.86.85-.86 2.07s.89 2.4 1.01 2.56c.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.11-.22-.17-.47-.29"></path></svg>
+      <span id="ovWaLabel">إرسال الرسالة على واتساب</span>
+    </a>
+    <p class="section-hint" id="ovWaHint" style="text-align:center; margin:-4px 0 10px" hidden></p>
+    <button class="btn btn-quiet" id="ovCopy">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>
+      نسخ الرسالة
+    </button>
+    <button class="btn btn-quiet" id="ovClose">إغلاق</button>
+  </div>
+</div>
+
+<!-- ============ QR sheet ============ -->
+<div class="overlay" id="qrOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h2 class="modal-title" id="qrTitle">كود الطالب</h2>
+    <div style="text-align:center">
+      <div id="qrBig" style="display:inline-block; padding:14px; background:#fff; border:1px solid var(--line); border-radius:18px; margin-bottom:12px"></div>
+      <div id="qrName" style="font-weight:800; font-size:18px"></div>
+      <div id="qrMeta" style="color:var(--muted); font-size:14px; margin-bottom:10px"></div>
+    </div>
+    <div class="msgbox" id="qrUrl" style="direction:ltr; text-align:left; font-size:12px; word-break:break-all"></div>
+    <button class="btn" id="qrPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"></path><path d="M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8" rx="1"></rect></svg> طباعة الكود</button>
+    <button class="btn btn-quiet" id="qrCopyLink">نسخ رابط الكود</button>
+    <button class="btn btn-quiet" id="qrClose">إغلاق</button>
+  </div>
+</div>
+
+<!-- ============ edit sheet ============ -->
+<div class="overlay" id="editOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="edTitle">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h2 class="modal-title" id="edTitle">تعديل بيانات الطالب</h2>
+    <form id="editForm" novalidate autocomplete="off">
+      <div class="field">
+        <label for="eName">الاسم</label>
+        <input class="input" id="eName" type="text" maxlength="60" required>
+        <div class="err" id="eErrName">اكتب اسم الطالب.</div>
+      </div>
+      <div class="field">
+        <label>النوع</label>
+        <div class="seg" id="eGender" role="group" aria-label="النوع">
+          <button type="button" class="seg-btn active" data-gender="m">طالب</button>
+          <button type="button" class="seg-btn" data-gender="f">طالبة</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="eGrade">الصف</label>
+        <input class="input" id="eGrade" type="text" maxlength="40" list="gradeList">
+      </div>
+      <div class="field">
+        <label for="ePhone">رقم ولي الأمر (واتساب)</label>
+        <div class="phone-wrap">
+          <div class="phone-prefix">+20</div>
+          <input class="input ltr" id="ePhone" type="tel" inputmode="tel" maxlength="16" required>
+        </div>
+        <div class="err" id="eErrPhone">اكتب رقم ولي الأمر (8 أرقام على الأقل).</div>
+      </div>
+      <button class="btn" type="submit">حفظ التعديلات</button>
+      <button class="btn btn-danger" type="button" id="edDelete" style="margin-top:10px">حذف الطالب</button>
+      <button class="btn btn-quiet" type="button" id="edCancel" style="margin-top:10px">إلغاء</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toastText"></span></div>
+<div class="print-root" id="printRoot"></div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     التخزين
+     ========================================================= */
+  var STORAGE_KEY = 'hdr_attendance_v1';
+  var DB_VERSION = 2;
+  /* نص الرسالة الافتراضي — نفس اللي التطبيق بيبعته من الأول */
+  var DEFAULT_TPL = 'تم تسجيل {type} {name} الساعة {time} يوم {date}.';
+  var storageOK = true;
+  var db;
+
+  function blankDB() {
+    return {
+      version: DB_VERSION,
+      students: [],
+      attendance: {},
+      tpl: '',
+      school: '',
+      settings: { ttlMinutes: 120 },
+      lock: null,
+      lockState: { fails: 0, until: 0 },
+      createdAt: Date.now()
+    };
+  }
+
+  function loadDB() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return blankDB();
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') throw new Error('bad shape');
+      var out = blankDB();
+      out.version = DB_VERSION;
+      out.students = Array.isArray(parsed.students) ? parsed.students.filter(function (s) {
+        return s && typeof s === 'object' && s.id && s.token && s.name;
+      }).map(function (s) {
+        return {
+          id: String(s.id),
+          token: String(s.token),
+          name: String(s.name),
+          grade: s.grade ? String(s.grade) : '',
+          phone: s.phone ? String(s.phone) : '',
+          gender: (s.gender === 'f' ? 'f' : 'm'),
+          createdAt: s.createdAt || Date.now()
+        };
+      }) : [];
+      out.attendance = (parsed.attendance && typeof parsed.attendance === 'object' && !Array.isArray(parsed.attendance))
+        ? parsed.attendance : {};
+      out.tpl = (typeof parsed.tpl === 'string') ? parsed.tpl : '';
+      out.school = (typeof parsed.school === 'string') ? parsed.school : '';
+
+      // v2 migration: settings + archive lock. Existing students/attendance stay untouched,
+      // so every record already on the device shows up in the archive after the update.
+      var st = parsed.settings && typeof parsed.settings === 'object' ? parsed.settings : {};
+      var ttl = parseInt(st.ttlMinutes, 10);
+      out.settings = { ttlMinutes: (isFinite(ttl) && ttl >= 1 && ttl <= 1440) ? ttl : 120 };
+      out.lock = (parsed.lock && typeof parsed.lock === 'object' && parsed.lock.hash && parsed.lock.salt)
+        ? { salt: String(parsed.lock.salt), hash: String(parsed.lock.hash) } : null;
+      var ls = parsed.lockState && typeof parsed.lockState === 'object' ? parsed.lockState : {};
+      out.lockState = {
+        fails: parseInt(ls.fails, 10) || 0,
+        until: parseInt(ls.until, 10) || 0
+      };
+      return out;
+    } catch (e) {
+      try {
+        var bad = localStorage.getItem(STORAGE_KEY);
+        if (bad) localStorage.setItem(STORAGE_KEY + '_backup_' + Date.now(), bad);
+      } catch (e2) { /* ignore */ }
+      return blankDB();
+    }
+  }
+
+  function save() {
+    if (!storageOK) return false;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      if (window.EduSync) window.EduSync.touch();
+      return true;
+    } catch (e) {
+      storageOK = false;
+      toast('مش قادر أحفظ البيانات على الجهاز');
+      return false;
+    }
+  }
+
+  /* =========================================================
+     أدوات مساعدة
+     ========================================================= */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function dayKey(d) {
+    d = d || new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
+  function newId() {
+    return 'st_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  function newToken() {
+    var bytes = new Uint8Array(9);
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(bytes);
+    } else {
+      for (var i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+    }
+    var out = '';
+    for (var j = 0; j < bytes.length; j++) out += bytes[j].toString(16).padStart(2, '0');
+    return out;
+  }
+
+  /* --- التليفون: إضافة كود الدولة 20 لو ناقص --- */
+  function normalizePhone(raw) {
+    var d = String(raw == null ? '' : raw).replace(/[^\d]/g, '');
+    if (!d) return '';
+    if (d.indexOf('00') === 0) d = d.slice(2);
+    if (d.indexOf('20') === 0 && d.length >= 12) return d;   // 20xxxxxxxxxx
+    if (d.charAt(0) === '0') d = d.slice(1);                  // 010xxxxxxxx -> 10xxxxxxxx
+    if (d.length === 10 && d.charAt(0) === '1') return '20' + d;
+    if (d.length === 11 && d.charAt(0) === '1') return '20' + d;
+    if (d.indexOf('20') === 0) return d;
+    return d;
+  }
+
+  function isValidPhone(raw) {
+    var n = normalizePhone(raw);
+    return n.length >= 8 && n.length <= 15;
+  }
+
+  function phonePretty(raw) {
+    var n = normalizePhone(raw);
+    if (!n) return '';
+    return '+' + n;
+  }
+
+  /* --- التاريخ والوقت بالعربي --- */
+  var timeFmt = null, dateFmt = null;
+  try {
+    timeFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit' });
+    dateFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  } catch (e) { /* fallback below */ }
+
+  function fmtTime(d) {
+    d = new Date(d);
+    if (timeFmt) return timeFmt.format(d);
+    var h = d.getHours(), m = d.getMinutes();
+    var ampm = h < 12 ? 'ص' : 'م';
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    return h12 + ':' + pad(m) + ' ' + ampm;
+  }
+
+  function fmtDate(d) {
+    d = new Date(d);
+    if (dateFmt) {
+      try {
+        var parts = dateFmt.formatToParts(d);
+        var weekday = '', rest = [];
+        for (var i = 0; i < parts.length; i++) {
+          if (parts[i].type === 'weekday') weekday = parts[i].value;
+          else if (parts[i].type !== 'literal') rest.push(parts[i].value);
+        }
+        return (weekday ? weekday + ' ' : '') + rest.join(' ').trim();
+      } catch (e) {
+        return dateFmt.format(d);
+      }
+    }
+    var months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    var days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    return days[d.getDay()] + ' ' + d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+  }
+
+  function fmtClock(ts) { return fmtTime(new Date(ts)); }
+
+  /* --- رسالة الواتساب --- */
+  function genderOf(student) {
+    return (student && student.gender === 'f') ? 'f' : 'm';
+  }
+  function genderWord(student) {
+    return genderOf(student) === 'f' ? 'الطالبة' : 'الطالب';
+  }
+  function genderLabel(student) {
+    return genderOf(student) === 'f' ? 'طالبة' : 'طالب';
+  }
+
+  /* --- قالب الرسالة: {name} {type} {class} {date} {time} {school} --- */
+  function tplValue(student, ts, key, schoolOverride) {
+    var d = new Date(ts);
+    if (key === 'name') return (student && student.name) ? student.name : '';
+    if (key === 'type') return genderWord(student);
+    if (key === 'class') return (student && student.grade) ? student.grade : '';
+    if (key === 'date') return fmtDate(d);
+    if (key === 'time') return fmtTime(d);
+    if (key === 'school') {
+      if (typeof schoolOverride === 'string') return schoolOverride.trim();
+      return (db && db.school) ? String(db.school).trim() : '';
+    }
+    return '';
+  }
+
+  function renderTemplate(tpl, student, ts, schoolOverride) {
+    var out = (tpl == null || String(tpl).trim() === '') ? DEFAULT_TPL : String(tpl);
+    out = out.replace(/\{(name|type|class|date|time|school)\}/gi, function (m, k) {
+      return tplValue(student, ts, k.toLowerCase(), schoolOverride);
+    });
+    return out.replace(/[ \t]{2,}/g, ' ').replace(/\s+([.,!؟،:])/g, '$1').replace(/[ \t]+$/gm, '').trim();
+  }
+
+  function currentTemplate() {
+    return (db && typeof db.tpl === 'string' && db.tpl.trim()) ? db.tpl : DEFAULT_TPL;
+  }
+
+  function buildMessage(student, ts) {
+    return renderTemplate(currentTemplate(), student, ts);
+  }
+
+  function waLink(student, ts) {
+    var phone = normalizePhone(student.phone);
+    if (!phone) return '';
+    return 'https://wa.me/' + phone + '?text=' + encodeURIComponent(buildMessage(student, ts));
+  }
+
+  /* --- رابط الكود --- */
+  function pageURL() {
+    var u = window.location.href.split('#')[0];
+    return u;
+  }
+
+  function qrPayload(student) {
+    return pageURL() + '#s=' + student.token;
+  }
+
+  /* =========================================================
+     الحالة
+     ========================================================= */
+  var editingId = null;
+  var searchTerm = '';
+  var manualTerm = '';
+  var pending = null;        // {student, ts, already}
+  var qrStudentId = null;
+  var scanner = null;
+  var scannerRunning = false;
+  var scannerPaused = false;
+  var currentTab = 'students';
+  var qrLibReady = false;
+
+  db = loadDB();
+
+  function today() {
+    var k = dayKey();
+    if (!db.attendance[k]) db.attendance[k] = {};
+    return db.attendance[k];
+  }
+
+  /* مدة صلاحية التسجيل في العرض الحي (بالدقايق) — الافتراضي 120 */
+  function ttlMinutes() {
+    var v = parseInt((db.settings && db.settings.ttlMinutes), 10);
+    return (isFinite(v) && v >= 1) ? v : 120;
+  }
+
+  function isLive(ts) {
+    if (!ts) return false;
+    return (Date.now() - ts) < ttlMinutes() * 60000;
+  }
+
+  function studentById(id) {
+    for (var i = 0; i < db.students.length; i++) if (db.students[i].id === id) return db.students[i];
+    return null;
+  }
+
+  function studentByToken(token) {
+    for (var i = 0; i < db.students.length; i++) if (db.students[i].token === token) return db.students[i];
+    return null;
+  }
+
+  function markPresent(student) {
+    var rec = today();
+    var existing = rec[student.id];
+    if (existing && existing.ts) {
+      return { student: student, ts: existing.ts, already: true };
+    }
+    var now = Date.now();
+    rec[student.id] = { ts: now, name: student.name };
+    save();
+    return { student: student, ts: now, already: false };
+  }
+
+  /* =========================================================
+     Toast
+     ========================================================= */
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('#toast');
+    $('#toastText').textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  }
+
+  /* =========================================================
+     أرقام الهيدر
+     ========================================================= */
+  function renderStats() {
+    var present = 0;
+    var rec = today();
+    Object.keys(rec).forEach(function (id) { if (rec[id] && rec[id].ts && isLive(rec[id].ts)) present++; });
+    var total = db.students.length;
+    $('#statStudents').textContent = total;
+    $('#statPresent').textContent = present;
+    $('#statAbsent').textContent = Math.max(0, total - present);
+    var badge = $('#badgeStudents');
+    if (total > 0) { badge.textContent = total; badge.parentNode.classList.add('has-badge'); }
+    else badge.parentNode.classList.remove('has-badge');
+  }
+
+  /* =========================================================
+     تبويب الطلبة
+     ========================================================= */
+  function matches(s, term) {
+    if (!term) return true;
+    var t = term.trim().toLowerCase();
+    if (!t) return true;
+    return (s.name + ' ' + (s.grade || '') + ' ' + (s.phone || '')).toLowerCase().indexOf(t) !== -1;
+  }
+
+  function renderStudents() {
+    var list = $('#studentsList');
+    var term = searchTerm;
+    var filtered = db.students.filter(function (s) { return matches(s, term); });
+    var rec = today();
+
+    $('#studentsCount').textContent = db.students.length;
+    $('#printAllBtn').hidden = db.students.length === 0;
+
+    if (db.students.length === 0) {
+      list.innerHTML = '<div class="empty">' +
+        '<div class="big">🎒</div>' +
+        '<p><b>لسه مفيش طلبة.</b><br>ابدأ بإضافة أول طالب من الفورم فوق، وهيظهر له كود QR تلقائي.</p>' +
+        '</div>';
+      renderStats();
+      return;
+    }
+
+    if (filtered.length === 0) {
+      list.innerHTML = '<div class="empty"><p>مفيش نتائج للبحث «' + esc(term) + '».</p></div>';
+      renderStats();
+      return;
+    }
+
+    var html = '';
+    filtered.forEach(function (s) {
+      var present = rec[s.id] && rec[s.id].ts;
+      html += '<div class="student-card" data-id="' + esc(s.id) + '">' +
+        '<div class="top">' +
+          '<div class="thumb" data-qr="' + esc(s.id) + '"></div>' +
+          '<div class="info">' +
+            '<div class="name">' + esc(s.name) + '</div>' +
+            '<div class="meta">' +
+              (s.grade ? '<span>' + esc(s.grade) + '</span><span class="dot">•</span>' : '') +
+              '<span dir="ltr">' + esc(phonePretty(s.phone) || 'بدون رقم') + '</span>' +
+            '</div>' +
+            '<div style="margin-top:6px">' +
+              '<span class="pill">' + esc(genderLabel(s)) + '</span>' +
+              (present
+                ? '<span class="pill ok">حاضر ' + esc(fmtClock(present)) + '</span>'
+                : '<span class="pill">لم يسجّل اليوم</span>') +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="actions">' +
+          '<button class="btn btn-outline" data-act="qr" data-id="' + esc(s.id) + '">الكود</button>' +
+          '<button class="btn btn-quiet" data-act="edit" data-id="' + esc(s.id) + '">تعديل</button>' +
+          '<button class="btn btn-danger" data-act="del" data-id="' + esc(s.id) + '">حذف</button>' +
+        '</div>' +
+      '</div>';
+    });
+    list.innerHTML = html;
+
+    // أكواد QR المصغرة
+    filtered.forEach(function (s) {
+      var box = list.querySelector('[data-qr="' + s.id + '"]');
+      if (!box) return;
+      makeQRImage(s, 120).then(function (dataUrl) {
+        if (dataUrl && box.isConnected) box.innerHTML = '<img alt="QR" src="' + dataUrl + '">';
+      }).catch(function () {
+        if (box.isConnected) box.textContent = '—';
+      });
+    });
+
+    renderStats();
+  }
+
+  function qrLibOK() {
+    return typeof qrcode === 'function';
+  }
+
+  // بيرسم الكود على canvas بنفسه: مربعات حادة، وحد أبيض ثابت (quiet zone) = 4 وحدات
+  function makeQRImage(student, size) {
+    return new Promise(function (resolve, reject) {
+      if (!qrLibOK()) { reject(new Error('qr-lib-missing')); return; }
+      try {
+        var qr = qrcode(0, 'M');
+        qr.addData(qrPayload(student));
+        qr.make();
+        var n = qr.getModuleCount();
+        var margin = 4;
+        var total = n + margin * 2;
+        var want = size || 300;
+        var scale = Math.max(2, Math.floor(want / total));
+        var px = total * scale;
+        var canvas = document.createElement('canvas');
+        canvas.width = px;
+        canvas.height = px;
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, px, px);
+        ctx.fillStyle = '#0f1f1c';
+        for (var r = 0; r < n; r++) {
+          for (var c = 0; c < n; c++) {
+            if (qr.isDark(r, c)) {
+              ctx.fillRect((c + margin) * scale, (r + margin) * scale, scale, scale);
+            }
+          }
+        }
+        resolve(canvas.toDataURL('image/png'));
+      } catch (e) {
+        reject(e);
+      }
+    });
+  }
+
+  /* ---------- فورم الإضافة ---------- */
+  function showErr(id, show) {
+    var el = document.getElementById(id);
+    if (el) el.classList.toggle('show', !!show);
+  }
+
+  function setSeg(wrapId, value) {
+    $$('#' + wrapId + ' .seg-btn').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-gender') === (value === 'f' ? 'f' : 'm'));
+    });
+  }
+  function getSeg(wrapId) {
+    var b = $('#' + wrapId + ' .seg-btn.active');
+    return (b && b.getAttribute('data-gender') === 'f') ? 'f' : 'm';
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('.seg-btn') : null;
+    if (!b) return;
+    $$('.seg-btn', b.parentNode).forEach(function (x) { x.classList.remove('active'); });
+    b.classList.add('active');
+  });
+
+  $('#studentForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var name = $('#fName').value.trim();
+    var grade = $('#fGrade').value.trim();
+    var phone = $('#fPhone').value.trim();
+    var bad = false;
+
+    if (name.length < 2) { showErr('errName', true); bad = true; } else showErr('errName', false);
+    if (!isValidPhone(phone)) { showErr('errPhone', true); bad = true; } else showErr('errPhone', false);
+    if (bad) return;
+
+    if (editingId) {
+      var st = studentById(editingId);
+      if (st) {
+        st.name = name; st.grade = grade; st.phone = normalizePhone(phone);
+        st.gender = getSeg('fGender');
+        save(); toast('تم حفظ التعديلات');
+      }
+      cancelEdit();
+      renderAll();
+      return;
+    }
+
+    var token = pendingCardToken || newToken();
+    if (pendingCardToken && studentByToken(pendingCardToken)) {
+      toast('الكارت ده متسجل بالفعل');
+      clearCardNote();
+      cancelEdit();
+      renderAll();
+      return;
+    }
+
+    var student = {
+      id: newId(),
+      token: token,
+      name: name,
+      grade: grade,
+      phone: normalizePhone(phone),
+      gender: getSeg('fGender'),
+      createdAt: Date.now()
+    };
+    db.students.push(student);
+    save();
+    clearCardNote();
+    $('#studentForm').reset();
+    setSeg('fGender', 'm');
+    $('#fName').focus();
+    toast('تمت إضافة ' + name);
+    renderAll();
+  });
+
+  $('#searchInput').addEventListener('input', function (e) {
+    searchTerm = e.target.value;
+    renderStudents();
+  });
+
+  function startEdit(id) {
+    var s = studentById(id);
+    if (!s) return;
+    clearCardNote();
+    editingId = id;
+    $('#formTitle').textContent = 'تعديل بيانات الطالب';
+    $('#submitLabel').textContent = 'حفظ التعديلات';
+    $('#cancelEdit').hidden = false;
+    $('#fName').value = s.name;
+    $('#fGrade').value = s.grade || '';
+    $('#fPhone').value = normalizePhone(s.phone);
+    setSeg('fGender', genderOf(s));
+    $('#fName').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(function () { $('#fName').focus(); }, 200);
+  }
+
+  function cancelEdit() {
+    editingId = null;
+    $('#formTitle').textContent = 'إضافة طالب';
+    $('#submitLabel').textContent = 'إضافة الطالب';
+    $('#cancelEdit').hidden = true;
+    $('#studentForm').reset();
+    setSeg('fGender', 'm');
+    showErr('errName', false); showErr('errPhone', false);
+    clearCardNote();
+  }
+  $('#cancelEdit').addEventListener('click', function () { cancelEdit(); });
+
+  $('#studentsList').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('[data-act]');
+    if (!btn) return;
+    var id = btn.getAttribute('data-id');
+    var act = btn.getAttribute('data-act');
+    if (act === 'qr') openQR(id);
+    else if (act === 'edit') startEdit(id);
+    else if (act === 'del') {
+      var s = studentById(id);
+      if (!s) return;
+      if (window.confirm('متأكد إنك عايز تحذف «' + s.name + '»؟\nهيتشال من القائمة، وسجل حضوره القديم هيفضل زي ما هو.')) {
+        db.students = db.students.filter(function (x) { return x.id !== id; });
+        save();
+        if (editingId === id) cancelEdit();
+        toast('تم حذف ' + s.name);
+        renderAll();
+      }
+    }
+  });
+
+  /* ---------- ورقة الكود ---------- */
+  function openQR(id) {
+    var s = studentById(id);
+    if (!s) return;
+    qrStudentId = id;
+    $('#qrTitle').textContent = 'كود ' + s.name;
+    $('#qrName').textContent = s.name;
+    $('#qrMeta').innerHTML = (s.grade ? esc(s.grade) + ' • ' : '') + '<span dir="ltr">' + esc(phonePretty(s.phone)) + '</span>';
+    $('#qrUrl').textContent = qrPayload(s);
+    $('#qrBig').innerHTML = '<div style="width:200px;height:200px;display:grid;place-items:center;color:#9aaaa5">…</div>';
+    $('#qrOverlay').hidden = false;
+    makeQRImage(s, 480).then(function (url) {
+      if (qrStudentId === id) $('#qrBig').innerHTML = '<img alt="QR" style="width:200px;height:200px;display:block" src="' + url + '">';
+    }).catch(function () {
+      if (qrStudentId === id) $('#qrBig').textContent = 'تعذر توليد الكود';
+    });
+  }
+
+  function closeQR() { qrStudentId = null; $('#qrOverlay').hidden = true; }
+  $('#qrClose').addEventListener('click', closeQR);
+  $('#qrOverlay').addEventListener('click', function (e) { if (e.target === $('#qrOverlay')) closeQR(); });
+  $('#qrPrint').addEventListener('click', function () {
+    var s = studentById(qrStudentId);
+    if (s) printCards([s]);
+  });
+  $('#qrCopyLink').addEventListener('click', function () {
+    var s = studentById(qrStudentId);
+    if (s) copyText(qrPayload(s), 'تم نسخ رابط الكود');
+  });
+
+  /* =========================================================
+     ورقة التأكيد
+     ========================================================= */
+  function openConfirm(student, ts, already, opts) {
+    opts = opts || {};
+    pending = { student: student, ts: ts, already: !!already };
+    var head = $('#ovHead');
+    head.className = 'confirm-head' + (already ? ' amber' : '');
+
+    $('#ovTickPath').innerHTML = already
+      ? '<path d="M12 8v5"></path><path d="M12 16.5h.01"></path><circle cx="12" cy="12" r="9"></circle>'
+      : '<path d="M4 12.5l5.5 5.5L20 6.5"></path>';
+
+    $('#ovTitle').textContent = already ? 'مسجل بالفعل' : 'تم تسجيل الحضور';
+    $('#ovWho').textContent = student.name + (student.grade ? ' • ' + student.grade : '');
+    $('#ovWhen').textContent = (already ? 'مسجل بالفعل الساعة ' + fmtClock(ts) : fmtClock(ts)) + ' • ' + fmtDate(ts);
+
+    var msg = buildMessage(student, ts);
+    $('#ovMsg').textContent = msg;
+
+    var link = waLink(student, ts);
+    var wa = $('#ovWa');
+    var hint = $('#ovWaHint');
+    if (link) {
+      wa.href = link;
+      wa.classList.remove('btn-disabled');
+      wa.style.display = '';
+      hint.hidden = true;
+      $('#ovPhone').textContent = phonePretty(student.phone);
+      $('#ovWaLabel').textContent = already ? 'إعادة إرسال الرسالة على واتساب' : 'إرسال الرسالة على واتساب';
+    } else {
+      wa.removeAttribute('href');
+      wa.style.display = 'none';
+      hint.hidden = false;
+      hint.textContent = 'مفيش رقم صحيح لولي الأمر. ضيفه من تبويب الطلبة الأول.';
+      $('#ovPhone').textContent = '';
+    }
+
+    $('#ovMsgLabel').hidden = false;
+    $('#ovCopy').hidden = false;
+    $('#overlay').hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeConfirm() {
+    $('#overlay').hidden = true;
+    document.body.style.overflow = '';
+    var wasScan = pending && pending.fromScan;
+    pending = null;
+    if (wasScan) resumeScan();
+  }
+
+  $('#ovClose').addEventListener('click', closeConfirm);
+  $('#ovCopy').addEventListener('click', function () {
+    if (pending) copyText(buildMessage(pending.student, pending.ts), 'تم نسخ الرسالة');
+  });
+  $('#ovWa').addEventListener('click', function () {
+    if (!pending) return;
+    var link = waLink(pending.student, pending.ts);
+    if (!link) { toast('مفيش رقم واتساب لهذا الطالب'); return; }
+    // فتح واتساب، والرسالة موجودة على الشاشة لو التطبيق مش موجود
+    setTimeout(function () {
+      var t = $('#ovWaHint');
+      t.hidden = false;
+      t.textContent = 'لو واتساب مش فتح، انسخ الرسالة وابعتاها بنفسك.';
+    }, 1600);
+  });
+
+  /* =========================================================
+     النسخ
+     ========================================================= */
+  function copyText(text, okMsg) {
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      toast(ok ? (okMsg || 'تم النسخ') : 'مش قادر أنسخ، حدد النص وانسخه يدويًا');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        toast(okMsg || 'تم النسخ');
+      }).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  /* =========================================================
+     الماسح
+     ========================================================= */
+  var lastScan = { token: '', at: 0 };
+
+  /* ---------- كارت QR مش مسجل عند أي طالب ---------- */
+  var unknownToken = '';        // الكود اللي اتقرأ وملوش طالب
+  var pendingCardToken = '';    // الكود اللي فورم الإضافة بيتسجل بيه
+
+  function setCardNote(token) {
+    var note = $('#cardNote');
+    if (!note) return;
+    note.innerHTML = 'الكارت الممسوح: <b dir="ltr" class="code-inline">' + esc(token) + '</b>';
+    note.hidden = false;
+  }
+
+  function clearCardNote() {
+    pendingCardToken = '';
+    var note = $('#cardNote');
+    if (!note) return;
+    note.hidden = true;
+    note.textContent = '';
+  }
+
+  function showUnknownCard(token) {
+    unknownToken = token;
+    $('#unknownCode').textContent = token;
+    $('#unknownCard').hidden = false;
+    pauseScan();
+    try { $('#unknownCard').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { /* ignore */ }
+  }
+
+  function hideUnknownCard() {
+    $('#unknownCard').hidden = true;
+  }
+
+  // يفتح فورم الإضافة والكود الممسوح متسجل فيه بدل ما نولّد كود جديد
+  function openAddWithCard(token) {
+    if (!teacherMode) { toast('تسجيل كارت جديد محتاج وضع المستر'); return; }
+    if (!token) return;
+    hideUnknownCard();
+    cancelEdit();
+    pendingCardToken = token;
+    setCardNote(token);
+    setTab('students');
+    setTimeout(function () {
+      var card = $('#addCard');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      $('#fName').focus();
+    }, 250);
+  }
+
+  $('#unknownRegisterBtn').addEventListener('click', function () {
+    openAddWithCard(unknownToken);
+  });
+
+  function setCamState(state, text) {
+    var st = $('#camStatus');
+    st.classList.toggle('on', state === 'on');
+    $('#camStatusText').textContent = text;
+    $('#camPill').textContent = state === 'on' ? 'الكاميرا شغالة' : 'الكاميرا مغلقة';
+    $('#startCamBtn').hidden = state === 'on';
+    $('#stopCamBtn').hidden = state !== 'on';
+    $('#scanFrame').style.display = state === 'on' ? '' : 'none';
+    $('#scanHint').textContent = state === 'on'
+      ? 'وجّه الكاميرا ناحية كود الطالب'
+      : 'الكاميرا مغلقة';
+  }
+
+  function camError(msg) {
+    var box = $('#camAlert');
+    box.className = 'alert danger';
+    box.innerHTML = msg;
+    box.hidden = false;
+    setCamState('off', 'الكاميرا مش متاحة');
+    $('#scanFrame').style.display = 'none';
+  }
+
+  function startScan() {
+    hideUnknownCard();
+    var box = $('#camAlert');
+    box.hidden = true;
+
+    if (typeof Html5Qrcode === 'undefined') {
+      camError('<b>مكتبة الماسح مش محمّلة.</b><br>اتأكد إن الصفحة مفتوحة والإنترنت شغال، أو استخدم «تسجيل يدوي» تحت.');
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      camError('<b>المتصفح ده مش بيدعم الكاميرا من الصفحة.</b><br>افتح الصفحة على HTTPS أو على localhost، أو استخدم «تسجيل يدوي» تحت.');
+      return;
+    }
+    if (!scanner) {
+      try {
+        scanner = new Html5Qrcode('reader', { verbose: false });
+      } catch (e) {
+        camError('<b>مش قادر أجهّز الماسح.</b><br>استخدم «تسجيل يدوي» تحت.');
+        return;
+      }
+    }
+    setCamState('pending', 'بيفتح الكاميرا…');
+
+    // بنمسح الصورة كلها مش مربع صغير: أسهل للمستخدم ومفيش قص للكود
+    var cfg = { fps: 10 };
+
+    scanner.start({ facingMode: 'environment' }, cfg, onScanSuccess, function () { /* per-frame errors: ignore */ })
+      .then(function () {
+        scannerRunning = true;
+        scannerPaused = false;
+        setCamState('on', 'بيدور على كود…');
+      })
+      .catch(function (err) {
+        scannerRunning = false;
+        var name = (err && (err.name || err.code)) || '';
+        window.__lastCamError = { name: name, message: (err && err.message) || '', str: String(err) };
+        // بعض المتصفحات بتفتح الكاميرا وترمي خطأ داخلي في المكتبة: نتأكد الأول
+        setTimeout(function () {
+          var v = document.querySelector('#reader video');
+          if (v && v.videoWidth > 0) {
+            scannerRunning = true;
+            scannerPaused = false;
+            setCamState('on', 'بيدور على كود…');
+            return;
+          }
+          var msg;
+          var sig = ((name || '') + ' ' + ((err && err.message) || '') + ' ' + String(err)).toLowerCase();
+          if (/notallowed|permission|denied|security|dismiss/.test(sig)) {
+            msg = '<b>إذن الكاميرا مرفوض.</b><br>اضغط على أيقونة القفل في شريط العنوان واسمح بالكاميرا، أو استخدم «تسجيل يدوي» تحت.';
+          } else if (/notfound|devicesnotfound|overconstrained|requested device|no camera/.test(sig)) {
+            msg = '<b>مفيش كاميرا متاحة على الجهاز.</b><br>استخدم «تسجيل يدوي» تحت لتسجيل الحضور.';
+          } else if (/notreadable|trackstart|in use|could not start|readable/.test(sig)) {
+            msg = '<b>الكاميرا مشغولة بتطبيق تاني.</b><br>اقفل التطبيق التاني وجرب تاني، أو استخدم «تسجيل يدوي».';
+          } else {
+            msg = '<b>مش قادر أشغّل الكاميرا.</b><br>اتأكد إن الصفحة على HTTPS وإن المتصفح سامح بالكاميرا، أو استخدم «تسجيل يدوي» تحت.';
+          }
+          camError(msg);
+        }, 900);
+      });
+  }
+
+  function killTracks() {
+    var v = document.querySelector('#reader video');
+    if (v && v.srcObject && v.srcObject.getTracks) {
+      try { v.srcObject.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { /* ignore */ }
+    }
+  }
+
+  function stopScan() {
+    if (!scanner || !scannerRunning) {
+      killTracks();
+      setCamState('off', 'جاهز للتشغيل');
+      return;
+    }
+    var s = scanner;
+    scannerRunning = false;
+    scannerPaused = false;
+    var done = function () {
+      try { s.clear(); } catch (e) { /* ignore */ }
+      killTracks();
+      setCamState('off', 'الكاميرا اتقفلت');
+    };
+    try { s.stop().then(done, done); } catch (e) { done(); }
+  }
+
+  function pauseScan() {
+    if (!scanner || !scannerRunning) return;
+    try {
+      scanner.pause(true);
+      scannerPaused = true;
+      setCamState('pending', 'وقفت المسح مؤقتًا');
+      $('#startCamBtn').hidden = true;
+      $('#stopCamBtn').hidden = false;
+    } catch (e) { /* ignore */ }
+  }
+
+  function resumeScan() {
+    if (!scanner || !scannerRunning) return;
+    if (!scannerPaused) { setCamState('on', 'بيدور على كود…'); return; }
+    try {
+      scanner.resume();
+      scannerPaused = false;
+      setCamState('on', 'بيدور على كود…');
+    } catch (e) {
+      stopScan();
+      setTimeout(startScan, 400);
+    }
+  }
+
+  function onScanSuccess(decodedText) {
+    var now = Date.now();
+    if (decodedText === lastScan.token && now - lastScan.at < 4000) return;
+    lastScan = { token: decodedText, at: now };
+
+    var token = tokenFromText(decodedText);
+    if (!token) {
+      toast('الكود مش كود طالب في التطبيق ده');
+      return;
+    }
+    var student = studentByToken(token);
+    if (!student) {
+      showUnknownCard(token);
+      return;
+    }
+    hideUnknownCard();
+    var rec = markPresent(student);
+    pauseScan();
+    openConfirm(student, rec.ts, rec.already, { fromScan: true });
+    pending.fromScan = true;
+    renderAll();
+  }
+
+  function tokenFromText(text) {
+    if (!text) return '';
+    var t = String(text).trim();
+    var m = /[#&?]s=([A-Za-z0-9_\-]+)/.exec(t);
+    if (m) return m[1];
+    if (/^[A-Za-z0-9_\-]{6,40}$/.test(t)) return t;
+    return '';
+  }
+
+  $('#startCamBtn').addEventListener('click', startScan);
+  $('#stopCamBtn').addEventListener('click', stopScan);
+
+  /* ---------- القائمة اليدوية ---------- */
+  function renderManual() {
+    var list = $('#manualList');
+    var term = manualTerm;
+    var rec = today();
+    if (db.students.length === 0) {
+      list.innerHTML = '<div class="empty"><p>ضيف طلبة الأول من تبويب «الطلبة».</p></div>';
+      return;
+    }
+    var filtered = db.students.filter(function (s) { return matches(s, term); });
+    if (filtered.length === 0) {
+      list.innerHTML = '<div class="empty"><p>مفيش نتائج.</p></div>';
+      return;
+    }
+    var html = '';
+    filtered.forEach(function (s) {
+      var p = rec[s.id] && rec[s.id].ts;
+      html += '<div class="student" data-mid="' + esc(s.id) + '">' +
+        '<div class="info">' +
+          '<div class="name">' + esc(s.name) + '</div>' +
+          '<div class="meta">' + (s.grade ? '<span>' + esc(s.grade) + '</span>' : '') +
+          (p ? '<span class="pill ok">حاضر ' + esc(fmtClock(p)) + '</span>' : '') + '</div>' +
+        '</div>' +
+        '<button class="btn btn-sm ' + (p ? 'btn-quiet' : 'btn-outline') + '" data-manual="' + esc(s.id) + '">' +
+          (p ? 'فتح' : 'تسجيل') +
+        '</button>' +
+      '</div>';
+    });
+    list.innerHTML = html;
+  }
+
+  $('#manualList').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('[data-manual]');
+    if (!btn) return;
+    var s = studentById(btn.getAttribute('data-manual'));
+    if (!s) return;
+    var rec = markPresent(s);
+    openConfirm(s, rec.ts, rec.already);
+    renderAll();
+  });
+
+  $('#manualSearch').addEventListener('input', function (e) {
+    manualTerm = e.target.value;
+    renderManual();
+  });
+
+  /* =========================================================
+     تبويب السجل
+     ========================================================= */
+  function todayRows() {
+    var rec = today();
+    var rows = [];
+    Object.keys(rec).forEach(function (id) {
+      var r = rec[id];
+      if (!r || !r.ts) return;
+      var s = studentById(id);
+      rows.push({
+        id: id,
+        name: s ? s.name : (r.name || 'طالب محذوف'),
+        grade: s ? s.grade : '',
+        ts: r.ts,
+        deleted: !s
+      });
+    });
+    rows.sort(function (a, b) { return a.ts - b.ts; });
+    return rows;
+  }
+
+  // اليوم مجمّع حسب الصف: حاضر / غائب
+  function classGroups(live) {
+    var rec = today();
+    var map = {};
+    var order = [];
+
+    function bucket(name) {
+      if (!map[name]) {
+        map[name] = { name: name, present: [], absent: [], total: 0 };
+        order.push(name);
+      }
+      return map[name];
+    }
+
+    db.students.forEach(function (s) {
+      var g = bucket(s.grade || 'بدون صف');
+      g.total++;
+      var r = rec[s.id];
+      if (r && r.ts) {
+        if (live && !isLive(r.ts)) return;   /* انتهت مدة العرض: يتخفى من الحي ويفضل في الأرشيف */
+        g.present.push({ name: s.name, gender: genderOf(s), ts: r.ts, id: s.id });
+      } else {
+        g.absent.push({ name: s.name, id: s.id });
+      }
+    });
+
+    // طلبة اتحذفوا من القائمة بس حضورهم مسجل النهاردة
+    var known = {};
+    db.students.forEach(function (s) { known[s.id] = 1; });
+    Object.keys(rec).forEach(function (id) {
+      var r = rec[id];
+      if (!r || !r.ts || known[id]) return;
+      if (live && !isLive(r.ts)) return;
+      bucket('طلبة محذوفون').present.push({ name: r.name || 'طالب محذوف', gender: 'm', ts: r.ts, id: id, deleted: true });
+    });
+
+    var groups = order.map(function (k) { return map[k]; });
+    groups.forEach(function (g) {
+      g.present.sort(function (a, b) { return a.ts - b.ts; });
+      g.absent.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ar'); });
+    });
+    groups.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ar'); });
+    return groups;
+  }
+
+  function logTotals(live) {
+    var groups = classGroups(live !== false);
+    var present = 0, absent = 0, total = 0;
+    groups.forEach(function (g) { present += g.present.length; absent += g.absent.length; total += g.total; });
+    return { groups: groups, present: present, absent: absent, total: total };
+  }
+
+  function renderLog() {
+    var t = logTotals();
+    $('#logDate').textContent = 'حضور ' + fmtDate(new Date());
+    $('#logCount').textContent = t.present + '/' + t.total;
+    $('#logBigCount').textContent = t.present;
+    $('#logTotal').textContent = t.total;
+    $('#logAbsentBig').textContent = t.absent;
+    $('#copyLogBtn').hidden = t.present === 0;
+    $('#copyAbsentBtn').hidden = t.absent === 0;
+
+    if (db.students.length === 0) {
+      $('#logList').innerHTML = '<div class="empty">' +
+        '<div class="big">📋</div>' +
+        '<p><b>لسه مفيش طلبة.</b><br>ضيف الطلبة من تبويب «الطلبة» الأول، وبعدها الحضور والغياب هيظهروا هنا.</p>' +
+        '</div>';
+      return;
+    }
+
+    var html = '';
+    if (t.present === 0) {
+      html += '<div class="alert" style="margin-bottom:14px">لسه محدش سجّل حضوره النهاردة. امسح أول كود من تبويب «سكان»، أو سجّل يدوي.</div>';
+    }
+
+    t.groups.forEach(function (g) {
+      html += '<div class="class-group">' +
+        '<div class="class-head">' +
+          '<div class="class-name">' + esc(g.name) + '</div>' +
+          '<div class="class-counts">' +
+            '<span class="c-in">' + g.present.length + ' من ' + g.total + ' حاضر</span>' +
+            (g.absent.length ? '<span class="c-out">' + g.absent.length + ' غائب</span>' : '') +
+          '</div>' +
+        '</div>';
+
+      g.present.forEach(function (r, i) {
+        html += '<div class="log-row">' +
+          '<div class="idx">' + (i + 1) + '</div>' +
+          '<div class="who"><b>' + esc(r.name) + '</b><span>' +
+            (r.deleted ? 'طالب محذوف من القائمة' : (r.gender === 'f' ? 'طالبة' : 'طالب')) +
+          '</span></div>' +
+          '<div class="time">' + esc(fmtClock(r.ts)) + '</div>' +
+        '</div>';
+      });
+
+      if (g.absent.length) {
+        html += '<div class="absent-head">لم يسجّلوا الحضور</div>';
+        g.absent.forEach(function (a) {
+          html += '<div class="log-row absent">' +
+            '<div class="idx out">✕</div>' +
+            '<div class="who"><b>' + esc(a.name) + '</b></div>' +
+            '<div class="tag-out">غائب</div>' +
+          '</div>';
+        });
+      }
+
+      html += '</div>';
+    });
+
+    $('#logList').innerHTML = html;
+  }
+
+  function logAsText() {
+    var t = logTotals();
+    var lines = [];
+    lines.push('حضور ' + fmtDate(new Date()));
+    lines.push('حاضر: ' + t.present + ' من ' + t.total + ' — غائب: ' + t.absent);
+    lines.push('----------------------');
+    t.groups.forEach(function (g) {
+      lines.push(g.name + ' (' + g.present.length + '/' + g.total + '):');
+      g.present.forEach(function (r) { lines.push('  ✓ ' + r.name + ' — ' + fmtClock(r.ts)); });
+      g.absent.forEach(function (a) { lines.push('  ✕ ' + a.name + ' — غائب'); });
+    });
+    return lines.join('\n');
+  }
+
+  function absentAsText() {
+    var t = logTotals();
+    var lines = ['غياب ' + fmtDate(new Date()), 'إجمالي الغائبين: ' + t.absent + ' من ' + t.total, '----------------------'];
+    t.groups.forEach(function (g) {
+      if (!g.absent.length) return;
+      lines.push(g.name + ' — غائب ' + g.absent.length + ' من ' + g.total + ':');
+      g.absent.forEach(function (a, i) { lines.push('  ' + (i + 1) + '. ' + a.name); });
+    });
+    return lines.join('\n');
+  }
+
+  $('#copyLogBtn').addEventListener('click', function () {
+    copyText(logAsText(), 'تم نسخ قائمة الحضور');
+  });
+
+  $('#copyAbsentBtn').addEventListener('click', function () {
+    copyText(absentAsText(), 'تم نسخ قائمة الغياب');
+  });
+
+  /* =========================================================
+     الطباعة
+     ========================================================= */
+  function printCards(students) {
+    if (!students || students.length === 0) { toast('مفيش طلبة للطباعة'); return; }
+    var root = $('#printRoot');
+    root.innerHTML = '<div class="print-head"><h1>أكواد حضور الطلبة</h1>' +
+      '<p>' + esc(fmtDate(new Date())) + ' — امسح الكود بكاميرا الموبايل لتسجيل الحضور</p></div>' +
+      '<div class="qr-grid" id="printGrid"></div>';
+    var grid = $('#printGrid');
+
+    var jobs = students.map(function (s) {
+      return makeQRImage(s, 600).then(function (url) {
+        var card = document.createElement('div');
+        card.className = 'qr-card';
+        card.innerHTML = '<img alt="QR" src="' + url + '">' +
+          '<div class="pname">' + esc(s.name) + '</div>' +
+          '<div class="pgrade">' + esc(s.grade || '') + '</div>' +
+          '<div class="pnote">امسح الكود لتسجيل الحضور</div>' +
+          '<div class="ptoken">' + esc(s.token) + '</div>';
+        grid.appendChild(card);
+      }).catch(function () { /* skip */ });
+    });
+
+    Promise.all(jobs).then(function () {
+      setTimeout(function () { window.print(); }, 250);
+    });
+  }
+
+  $('#printAllBtn').addEventListener('click', function () {
+    if (db.students.length === 0) { toast('ضيف طلبة الأول'); return; }
+    printCards(db.students.slice());
+  });
+
+  /* =========================================================
+     التبويبات
+     ========================================================= */
+  function setTab(name) {
+    document.body.classList.add('tabs-view');
+    currentTab = name;
+    $$('.tab-panel').forEach(function (p) { p.classList.toggle('active', p.id === 'panel-' + name); });
+    $$('.tabbar button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === name); });
+    if (name === 'log') renderLog();
+    if (name === 'students') renderStudents();
+    if (name === 'scan') renderManual();
+    if (name === 'archive') renderArchive();
+    if (name !== 'archive') archiveUnlocked = false;
+    if (name !== 'scan') { hideUnknownCard(); if (scannerRunning) stopScan(); }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    try { history.replaceState(null, '', pageURL() + (name === 'students' ? '' : '#tab=' + name)); } catch (e) { /* ignore */ }
+  }
+
+  $$('.tabbar button').forEach(function (b) {
+    b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); });
+  });
+
+  /* =========================================================
+     الرابط المباشر #s=token
+     ========================================================= */
+  function readHash() {
+    var h = window.location.hash || '';
+    if (!h || h.length < 3) return null;
+    var body = h.replace(/^#/, '');
+    if (/^tab=/.test(body)) return { tab: body.slice(4) };
+    var m = /(?:^|&)s=([A-Za-z0-9_\-]+)/.exec(body);
+    if (m) return { token: m[1] };
+    if (/^[A-Za-z0-9_\-]{6,40}$/.test(body)) return { token: body };
+    return null;
+  }
+
+  function clearHash() {
+    try {
+      history.replaceState(null, '', pageURL());
+    } catch (e) {
+      try { window.location.hash = ''; } catch (e2) { /* ignore */ }
+    }
+  }
+
+  function handleHash() {
+    var parsed = readHash();
+    if (!parsed) return;
+    if (parsed.tab) { setTab(parsed.tab); clearHash(); return; }
+    if (!parsed.token) return;
+
+    var student = studentByToken(parsed.token);
+    clearHash();
+    if (!student) {
+      var head = $('#ovHead');
+      head.className = 'confirm-head red';
+      $('#ovTickPath').innerHTML = '<path d="M12 8v5"></path><path d="M12 16.5h.01"></path><circle cx="12" cy="12" r="9"></circle>';
+      $('#ovTitle').textContent = 'كود غير معروف';
+      $('#ovWho').textContent = 'الكود ده مش مسجل عندنا';
+      $('#ovWhen').textContent = 'اتأكد إن الكود من نفس التطبيق، أو سجّل الطالب من تبويب «الطلبة».';
+      $('#ovMsg').textContent = 'الكود: ' + parsed.token;
+      $('#ovWa').style.display = 'none';
+      $('#ovWaHint').hidden = true;
+      $('#ovPhone').textContent = '';
+      $('#ovMsgLabel').hidden = true;
+      $('#ovCopy').hidden = true;
+      pending = null;
+      $('#overlay').hidden = false;
+      document.body.style.overflow = 'hidden';
+      return;
+    }
+
+    var rec = markPresent(student);
+    openConfirm(student, rec.ts, rec.already);
+    renderAll();
+    // لو الطالب اتسجل من تبويب الطلبة بعد كده، يظهر السجل محدث
+  }
+
+  window.addEventListener('hashchange', handleHash);
+
+  /* =========================================================
+     ورقة رسالة الواتساب
+     ========================================================= */
+  function tplSample() {
+    if (db && db.students && db.students.length) return db.students[0];
+    return { name: 'أحمد محمود علي', grade: 'الأول الثانوي', gender: 'm' };
+  }
+
+  function updateTplPreview() {
+    var box = $('#tplPreview');
+    if (!box) return;
+    box.textContent = renderTemplate($('#tplText').value, tplSample(), Date.now(), $('#tplSchool').value);
+  }
+
+  function openTpl() {
+    $('#tplText').value = currentTemplate();
+    $('#tplSchool').value = (db && db.school) ? db.school : '';
+    updateTplPreview();
+    $('#tplOverlay').hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeTpl() {
+    $('#tplOverlay').hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  function insertToken(tok) {
+    var ta = $('#tplText');
+    var start = (typeof ta.selectionStart === 'number') ? ta.selectionStart : ta.value.length;
+    var end = (typeof ta.selectionEnd === 'number') ? ta.selectionEnd : ta.value.length;
+    ta.value = ta.value.slice(0, start) + tok + ta.value.slice(end);
+    var pos = start + tok.length;
+    ta.focus();
+    try { ta.setSelectionRange(pos, pos); } catch (e) { /* ignore */ }
+    updateTplPreview();
+  }
+
+  $('#tplOpen').addEventListener('click', openTpl);
+  $('#tplClose').addEventListener('click', closeTpl);
+  $('#tplText').addEventListener('input', updateTplPreview);
+  $('#tplSchool').addEventListener('input', updateTplPreview);
+  $('#tplTokens').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-token]');
+    if (b) insertToken(b.getAttribute('data-token'));
+  });
+  $('#tplSave').addEventListener('click', function () {
+    var t = $('#tplText').value.trim();
+    if (!t) { toast('اكتب نص الرسالة الأول'); $('#tplText').focus(); return; }
+    db.tpl = t;
+    db.school = $('#tplSchool').value.trim();
+    save();
+    closeTpl();
+    toast('تم حفظ رسالة الواتساب');
+    // لو ورقة التأكيد مفتوحة، حدّث الرسالة اللي عليها
+    if (pending) {
+      var m = buildMessage(pending.student, pending.ts);
+      $('#ovMsg').textContent = m;
+      var l = waLink(pending.student, pending.ts);
+      if (l) $('#ovWa').href = l;
+    }
+  });
+  $('#tplReset').addEventListener('click', function () {
+    $('#tplText').value = DEFAULT_TPL;
+    updateTplPreview();
+  });
+
+  /* =========================================================
+     الرسم الكامل + التشغيل
+     ========================================================= */
+
+  /* =========================================================
+     لوحة التحكم (شاشات كبيرة)
+     ========================================================= */
+  function renderDash() {
+    if (!$('#panel-dash')) return;
+    var total = db.students.length;
+    var rec = today();
+    var present = 0;
+    var rows = [];
+    Object.keys(rec).forEach(function (id) {
+      var r = rec[id];
+      if (!r || !r.ts) return;
+      var st = null;
+      for (var i = 0; i < db.students.length; i++) { if (db.students[i].id === id) { st = db.students[i]; break; } }
+      if (!st) return;
+      present++;
+      rows.push({ name: st.name, grade: st.grade || '', ts: r.ts });
+    });
+    var absent = Math.max(0, total - present);
+    var rate = total ? Math.round((present / total) * 100) : 0;
+    $('#dTotal').textContent = total;
+    $('#dPresent').textContent = present;
+    $('#dAbsent').textContent = absent;
+    $('#dRate').textContent = rate + '%';
+    $('#dRingLabel').textContent = rate + '%';
+    $('#dLegendPresent').textContent = present;
+    $('#dLegendAbsent').textContent = absent;
+    $('#dRing').style.background = 'conic-gradient(#22c55e 0% ' + rate + '%, rgba(168,85,247,.30) ' + rate + '% 100%)';
+    var list = $('#dActivity');
+    rows.sort(function (a, b) { return b.ts - a.ts; });
+    if (!rows.length) {
+      list.innerHTML = '<div class="d-empty">مفيش تسجيل حضور النهارده لسه</div>';
+      return;
+    }
+    list.innerHTML = rows.slice(0, 5).map(function (r) {
+      return '<div class="d-act"><span class="d-act-dot"></span>' +
+        '<div class="d-act-body"><b>' + esc(r.name) + '</b><span>' + esc(r.grade) + '</span></div>' +
+        '<time>' + esc(fmtTime(new Date(r.ts))) + '</time></div>';
+    }).join('');
+  }
+
+  function showDash() {
+    document.body.classList.remove('tabs-view');
+    $$('.tab-panel').forEach(function (p) { p.classList.remove('active'); });
+    $$('.side-link').forEach(function (x) {
+      x.classList.toggle('active', x.getAttribute('data-side') === 'dash');
+    });
+  }
+
+  $$('.side-link').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = b.getAttribute('data-side');
+      $$('.side-link').forEach(function (x) { x.classList.remove('active'); });
+      b.classList.add('active');
+      if (t === 'dash') showDash();
+      else setTab(t);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+
+
+  /* =========================================================
+     وضع المساعد / وضع المستر
+     ========================================================= */
+  var teacherMode = false;
+  var teacherIdle = null;
+  var TEACHER_IDLE_MS = 15 * 60 * 1000;
+
+  function startTeacherIdle() {
+    stopTeacherIdle();
+    teacherIdle = setTimeout(function () {
+      teacherIdle = null;
+      if (!teacherMode) return;
+      setTeacher(false);
+      toast('رجع لوضع المساعد بعد 15 دقيقة خمول');
+    }, TEACHER_IDLE_MS);
+  }
+
+  function stopTeacherIdle() {
+    if (teacherIdle) { clearTimeout(teacherIdle); teacherIdle = null; }
+  }
+
+  function setTeacher(on) {
+    teacherMode = !!on;
+    document.body.classList.toggle('teacher-mode', teacherMode);
+    var chip = $('#modeChip');
+    if (chip) chip.textContent = teacherMode ? 'وضع المستر · خروج' : 'وضع المساعد';
+    if (teacherMode) {
+      archiveUnlocked = true;
+      startTeacherIdle();
+    } else {
+      archiveUnlocked = false;
+      stopTeacherIdle();
+    }
+    renderArchive();
+  }
+
+  document.addEventListener('click', function () { if (teacherMode) startTeacherIdle(); }, true);
+  document.addEventListener('keydown', function () { if (teacherMode) startTeacherIdle(); }, true);
+
+  /* =========================================================
+     الأرشيف المقفول برقم سري
+     ========================================================= */
+  var archiveUnlocked = false;
+  var archLockTimer = null;
+
+  function archStudent(id) {
+    for (var i = 0; i < db.students.length; i++) { if (db.students[i].id === id) return db.students[i]; }
+    return null;
+  }
+
+  function randomSalt() {
+    var b = new Uint8Array(16);
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(b);
+    else for (var i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
+    var out = '';
+    for (var j = 0; j < b.length; j++) out += ('0' + b[j].toString(16)).slice(-2);
+    return out;
+  }
+
+  function hashPin(pin, salt) {
+    var text = salt + ':' + pin;
+    if (!(window.crypto && window.crypto.subtle && window.TextEncoder)) {
+      return Promise.reject(new Error('no-crypto'));
+    }
+    var data = new TextEncoder().encode(text);
+    return window.crypto.subtle.digest('SHA-256', data).then(function (buf) {
+      var bytes = new Uint8Array(buf), hex = '';
+      for (var i = 0; i < bytes.length; i++) hex += ('0' + bytes[i].toString(16)).slice(-2);
+      return hex;
+    });
+  }
+
+  function isoDate(d) {
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
+  function isoClock(d) {
+    return pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  function archRows() {
+    var rows = [];
+    Object.keys(db.attendance).forEach(function (day) {
+      var rec = db.attendance[day] || {};
+      Object.keys(rec).forEach(function (id) {
+        var r = rec[id];
+        if (!r || !r.ts) return;
+        var st = archStudent(id);
+        rows.push({
+          id: id,
+          day: day,
+          name: (st && st.name) || r.name || 'طالب محذوف',
+          grade: (st && st.grade) ? st.grade : 'بدون صف',
+          ts: r.ts,
+          deleted: !st
+        });
+      });
+    });
+    rows.sort(function (a, b) { return b.ts - a.ts; });
+    return rows;
+  }
+
+  function renderArchiveTable() {
+    var rows = archRows();
+    $('#archCount').textContent = rows.length;
+    if (!rows.length) {
+      $('#archList').innerHTML = '<div class="empty"><div class="big">🗄️</div><p><b>الأرشيف فاضي.</b><br>أول ما تسجل حضور، السجل بيفضل هنا حتى بعد ما يختفي من الشاشة الحية.</p></div>';
+      return;
+    }
+    $('#archList').innerHTML = rows.map(function (r) {
+      var d = new Date(r.ts);
+      return '<div class="arch-row">' +
+        '<div class="arch-who"><b>' + esc(r.name) + '</b><span>' + esc(r.grade) + (r.deleted ? ' · طالب محذوف' : '') + '</span></div>' +
+        '<div class="arch-badge">حاضر</div>' +
+        '<div class="arch-meta"><span>' + esc(fmtDate(d)) + '</span><span>' + esc(isoClock(d)) + '</span></div>' +
+        '<div class="arch-acts">' +
+          '<button class="btn btn-quiet btn-sm" type="button" data-arch-edit="1" data-day="' + esc(r.day) + '" data-id="' + esc(r.id) + '">تعديل الوقت</button>' +
+          '<button class="btn btn-danger btn-sm" type="button" data-arch-del="1" data-day="' + esc(r.day) + '" data-id="' + esc(r.id) + '">حذف</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function lockRemaining() {
+    var until = (db.lockState && db.lockState.until) || 0;
+    return Math.max(0, until - Date.now());
+  }
+
+  function updateLockUi() {
+    var btn = $('#archUnlockBtn');
+    if (!btn) return;
+    var left = lockRemaining();
+    if (left > 0) {
+      btn.disabled = true;
+      btn.textContent = 'مقفول — جرب بعد ' + Math.ceil(left / 1000) + ' ث';
+      if (!archLockTimer) {
+        archLockTimer = setInterval(function () {
+          if (lockRemaining() > 0) { updateLockUi(); return; }
+          clearInterval(archLockTimer);
+          archLockTimer = null;
+          btn.disabled = false;
+          btn.textContent = 'دخول';
+          var e = $('#archLockErr');
+          if (e) e.hidden = true;
+        }, 1000);
+      }
+    } else {
+      btn.disabled = false;
+      btn.textContent = 'دخول';
+    }
+  }
+
+  function renderArchive() {
+    var setup = $('#archSetup');
+    if (!setup) return;
+    var has = !!(db.lock && db.lock.hash);
+    setup.hidden = has;
+    $('#archLock').hidden = !has || archiveUnlocked;
+    $('#archMain').hidden = !has || !archiveUnlocked;
+    if (!has) {
+      $('#archNewPin').value = '';
+      $('#archNewPin2').value = '';
+      $('#archSetupErr').hidden = true;
+    }
+    if (has && !archiveUnlocked) {
+      $('#archPin').value = '';
+      $('#archLockErr').hidden = true;
+      $('#archForgotBox').hidden = true;
+      updateLockUi();
+    }
+    if (has && archiveUnlocked) {
+      $('#archTtl').value = ttlMinutes();
+      $('#archChgErr').hidden = true;
+      renderArchiveTable();
+    }
+  }
+
+  function archSetPin() {
+    var err = $('#archSetupErr');
+    var p1 = ($('#archNewPin').value || '').trim();
+    var p2 = ($('#archNewPin2').value || '').trim();
+    err.hidden = true;
+    if (!/^\d{4,}$/.test(p1)) { err.textContent = 'الرقم السري لازم 4 أرقام على الأقل.'; err.hidden = false; return; }
+    if (p1 !== p2) { err.textContent = 'الرقمين مش زي بعض.'; err.hidden = false; return; }
+    var salt = randomSalt();
+    hashPin(p1, salt).then(function (h) {
+      db.lock = { salt: salt, hash: h };
+      db.lockState = { fails: 0, until: 0 };
+      save();
+      setTeacher(true);
+      toast('الرقم السري اتحفظ — انت في وضع المستر');
+    }).catch(function () {
+      err.textContent = 'المتصفح مش بيدعم تشفير الرقم على الصفحة دي. افتح التطبيق من اللينك العادي (https).';
+      err.hidden = false;
+    });
+  }
+
+  function archUnlock() {
+    var err = $('#archLockErr');
+    err.hidden = true;
+    if (lockRemaining() > 0) { updateLockUi(); return; }
+    var pin = ($('#archPin').value || '').trim();
+    if (!/^\d{4,}$/.test(pin)) { err.textContent = 'الرقم السري لازم 4 أرقام على الأقل.'; err.hidden = false; return; }
+    hashPin(pin, db.lock.salt).then(function (h) {
+      if (h === db.lock.hash) {
+        db.lockState = { fails: 0, until: 0 };
+        save();
+        $('#archPin').value = '';
+        setTeacher(true);
+        toast('أهلاً — وضع المستر');
+        return;
+      }
+      var ls = db.lockState || { fails: 0, until: 0 };
+      ls.fails = (ls.fails || 0) + 1;
+      if (ls.fails >= 5) {
+        ls.fails = 0;
+        ls.until = Date.now() + 30000;
+        err.textContent = '5 محاولات غلط — القفل 30 ثانية.';
+      } else {
+        err.textContent = 'الرقم غلط. باقي ' + (5 - ls.fails) + ' محاولة.';
+      }
+      db.lockState = ls;
+      save();
+      err.hidden = false;
+      $('#archPin').value = '';
+      updateLockUi();
+    }).catch(function () {
+      err.textContent = 'المتصفح مش بيدعم تشفير الرقم على الصفحة دي. افتح التطبيق من اللينك العادي (https).';
+      err.hidden = false;
+    });
+  }
+
+  function archChangePin() {
+    var err = $('#archChgErr');
+    var oldPin = ($('#archOldPin').value || '').trim();
+    var newPin = ($('#archChgPin').value || '').trim();
+    err.hidden = true;
+    if (!/^\d{4,}$/.test(newPin)) { err.textContent = 'الرقم الجديد لازم 4 أرقام على الأقل.'; err.hidden = false; return; }
+    hashPin(oldPin, db.lock.salt).then(function (h) {
+      if (h !== db.lock.hash) {
+        err.textContent = 'الرقم الحالي غلط.';
+        err.hidden = false;
+        return;
+      }
+      var salt = randomSalt();
+      return hashPin(newPin, salt).then(function (h2) {
+        db.lock = { salt: salt, hash: h2 };
+        save();
+        $('#archOldPin').value = '';
+        $('#archChgPin').value = '';
+        toast('الرقم السري اتغير');
+      });
+    }).catch(function () {
+      err.textContent = 'مش قادر أحسب الرقم على المتصفح ده.';
+      err.hidden = false;
+    });
+  }
+
+  function archSaveTtl() {
+    var v = parseInt($('#archTtl').value, 10);
+    if (!isFinite(v) || v < 1 || v > 1440) { toast('اكتب مدة من 1 لـ 1440 دقيقة'); return; }
+    db.settings.ttlMinutes = v;
+    save();
+    renderStats();
+    if (currentTab === 'log') renderLog();
+    renderDash();
+    toast('المدة اتظبطت على ' + v + ' دقيقة');
+  }
+
+  function archReset() {
+    var ok = window.confirm('هيتم مسح كل سجلات الحضور من على الجهاز نهائي، وترجع تحدد رقم سري جديد.\nبيانات الطلبة مش بتتمسح.\n\nتكمل؟');
+    if (!ok) return;
+    db.attendance = {};
+    db.lock = null;
+    db.lockState = { fails: 0, until: 0 };
+    archiveUnlocked = false;
+    save();
+    renderArchive();
+    renderStats();
+    if (currentTab === 'log') renderLog();
+    renderDash();
+    toast('الأرشيف اتمسح والقفل اتعاد');
+  }
+
+  function csvCell(v) {
+    var t = String(v == null ? '' : v);
+    if (/[",\n\r]/.test(t)) t = '"' + t.replace(/"/g, '""') + '"';
+    return t;
+  }
+
+  function archCsv() {
+    var rows = archRows();
+    if (!rows.length) { toast('الأرشيف فاضي'); return; }
+    var lines = ['الاسم,الصف,التاريخ,وقت التسجيل,الحالة'];
+    rows.forEach(function (r) {
+      var d = new Date(r.ts);
+      lines.push([csvCell(r.name), csvCell(r.grade), csvCell(isoDate(d)), csvCell(isoClock(d)), csvCell('حاضر')].join(','));
+    });
+    var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'edutrack-archive-' + isoDate(new Date()) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+    toast('اتنزل ملف CSV');
+  }
+
+  function archPrint() {
+    var rows = archRows();
+    if (!rows.length) { toast('الأرشيف فاضي'); return; }
+    var head = '<div class="print-head"><h1>أرشيف الحضور</h1><p>' + esc(fmtDate(new Date())) + ' — ' + rows.length + ' تسجيل</p></div>';
+    var body = '<table class="arch-print-table"><thead><tr><th>الاسم</th><th>الصف</th><th>التاريخ</th><th>الوقت</th><th>الحالة</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        var d = new Date(r.ts);
+        return '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.grade) + '</td><td>' + esc(isoDate(d)) + '</td><td>' + esc(isoClock(d)) + '</td><td>حاضر</td></tr>';
+      }).join('') + '</tbody></table>';
+    $('#printRoot').innerHTML = head + body;
+    setTimeout(function () { window.print(); }, 250);
+  }
+
+  (function wireArchive() {
+    var setBtn = $('#archSetPinBtn');
+    if (!setBtn) return;
+    setBtn.addEventListener('click', archSetPin);
+    $('#archUnlockBtn').addEventListener('click', archUnlock);
+    $('#archPin').addEventListener('keydown', function (e) { if (e.key === 'Enter') archUnlock(); });
+    $('#archForgotBtn').addEventListener('click', function () {
+      var b = $('#archForgotBox');
+      b.hidden = !b.hidden;
+    });
+    $('#archResetBtn').addEventListener('click', archReset);
+    $('#archCsvBtn').addEventListener('click', archCsv);
+    $('#archPrintBtn').addEventListener('click', archPrint);
+    $('#archLockNowBtn').addEventListener('click', function () {
+      setTeacher(false);
+      toast('خرجت من وضع المستر');
+    });
+    $('#archList').addEventListener('click', function (ev) {
+      var btn = ev.target.closest ? ev.target.closest('[data-arch-del],[data-arch-edit]') : null;
+      if (!btn) return;
+      var day = btn.getAttribute('data-day');
+      var id = btn.getAttribute('data-id');
+      var rec = (db.attendance[day] || {})[id];
+      if (!rec) return;
+      if (btn.hasAttribute('data-arch-del')) {
+        if (!window.confirm('تحذف تسجيل «' + (rec.name || '') + '» نهائي من الأرشيف؟')) return;
+        delete db.attendance[day][id];
+        save();
+        renderArchiveTable();
+        renderStats();
+        if (currentTab === 'log') renderLog();
+        renderDash();
+        toast('التسجيل اتحذف');
+        return;
+      }
+      var cur = isoClock(new Date(rec.ts));
+      var val = window.prompt('وقت التسجيل (HH:MM)', cur);
+      if (!val) return;
+      var m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(val.trim());
+      if (!m) { toast('الوقت مش مظبوط، اكتبه زي 09:30'); return; }
+      var d0 = new Date(rec.ts);
+      d0.setHours(parseInt(m[1], 10), parseInt(m[2], 10), 0, 0);
+      rec.ts = d0.getTime();
+      save();
+      renderArchiveTable();
+      renderStats();
+      if (currentTab === 'log') renderLog();
+      renderDash();
+      toast('الوقت اتعدل');
+    });
+
+    var chip = $('#modeChip');
+    if (chip) chip.addEventListener('click', function () {
+      if (teacherMode) { setTeacher(false); toast('خرجت من وضع المستر'); }
+      else setTab('archive');
+    });
+    $('#archTtlSave').addEventListener('click', archSaveTtl);
+    $('#archChgBtn').addEventListener('click', archChangePin);
+  })();
+
+  function renderAll() {
+    renderStats();
+    if (currentTab === 'students') renderStudents();
+    if (currentTab === 'log') renderLog();
+    if (currentTab === 'scan') renderManual();
+    if (currentTab === 'archive') renderArchive();
+    renderDash();
+  }
+
+  function boot() {
+    setInterval(function () {
+      renderStats();
+      if (currentTab === 'log') renderLog();
+    }, 30000);
+
+    qrLibReady = qrLibOK();
+    if (!qrLibReady) {
+      var box = document.createElement('div');
+      box.className = 'alert';
+      box.style.margin = '0 14px 12px';
+      box.innerHTML = '<b>مكتبة أكواد الـ QR مش محمّلة.</b><br>القائمة شغالة، لكن الأكواد هتظهر لما الإنترنت يرجع وتعمل تحديث للصفحة.';
+      var main = document.querySelector('main');
+      main.parentNode.insertBefore(box, main);
+    }
+    try { localStorage.getItem(STORAGE_KEY); } catch (e) { storageOK = false; }
+
+    setCamState('off', 'جاهز للتشغيل');
+    renderStudents();
+    renderManual();
+    renderLog();
+    renderDash();
+
+    var parsed = readHash();
+    if (parsed && parsed.tab) setTab(parsed.tab);
+    else handleHash();
+
+    if (!parsed && window.location.hash) clearHash();
+
+    if (window.matchMedia && window.matchMedia('(min-width: 900px)').matches) showDash();
+    else document.body.classList.add('tabs-view');
+
+    /* الافتراضي دايمًا وضع المساعد. المستر بيدخل من تاب الأرشيف:
+       أول مرة بيعمل رقم سري، وبعد كده بيدخله. */
+    setTeacher(false);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+
+  // اختبارات داخلية (مش بتأثر على الاستخدام العادي)
+  window.__attendance = {
+    db: function () { return db; },
+    key: STORAGE_KEY,
+    normalizePhone: normalizePhone,
+    buildMessage: buildMessage,
+    renderTemplate: renderTemplate,
+    currentTemplate: currentTemplate,
+    DEFAULT_TPL: DEFAULT_TPL,
+    setTemplate: function (tpl, school) { db.tpl = String(tpl || ''); db.school = String(school || ''); save(); },
+    waLink: waLink,
+    qrPayload: qrPayload,
+    makeQRImage: makeQRImage,
+    markPresent: markPresent,
+    handleHash: handleHash,
+    printCards: printCards,
+    tokenFromText: tokenFromText,
+    scan: onScanSuccess,
+    save: save,
+    renderAll: renderAll,
+    toast: toast
+  };
+})();
+</script>
+<script src="supabase-config.js"></script>
+<script src="sync.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () { /* offline support is optional */ });
+  });
+}
+</script>
+</body>
+</html>
