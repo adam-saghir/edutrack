@@ -537,7 +537,7 @@ body::before{
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="edutrack-purple.css?v=9">
+<link rel="stylesheet" href="edutrack-purple.css?v=10">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -567,7 +567,10 @@ body::before{
       <div class="sub">امسح الكود، سجّل الحضور، وابعت لولي الأمر</div>
     </div>
   </div>
-  <button class="mode-chip" id="syncChip" type="button">على الجهاز</button>
+  <button class="mode-chip" id="archBtn" type="button" aria-label="أرشيف المستر">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5"></rect><path d="M8 10V7.5a4 4 0 0 1 8 0V10"></path></svg>
+    <span>أرشيف المستر</span>
+  </button>
   <div class="header-stats">
     <div class="stat"><b id="statStudents">0</b><span>طالب</span></div>
     <div class="stat"><b id="statPresent">0</b><span>حاضر اليوم</span></div>
@@ -720,8 +723,8 @@ body::before{
   <section id="panel-archive" class="tab-panel" aria-labelledby="tabbtn-archive">
 
     <div class="card" id="archSetup" hidden>
-      <div class="card-title"><h2>رقم سري للأرشيف</h2></div>
-      <p class="section-hint">الأرشيف بيتفتح من أي جهاز بالرقم السري ده — مفيش إيميل ولا حساب. اختار رقم من 6 لـ 12 رقم واحفظه في مكان آمن.</p>
+      <div class="card-title"><h2>أرشيف المستر</h2></div>
+      <p class="section-hint"><b>إنشاء رقم سري:</b> الرقم ده بيفتح أرشيف المستر من أي جهاز — مفيش إيميل ولا حساب. اختار رقم من 6 لـ 12 رقم واحفظه في مكان آمن.</p>
       <div class="field">
         <label for="archNewPin">الرقم السري</label>
         <input class="input ltr" id="archNewPin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="••••••" maxlength="12">
@@ -735,7 +738,7 @@ body::before{
         <input class="input" id="archSchool" type="text" maxlength="60" placeholder="مثال: مدرسة النور الثانوية">
       </div>
       <div class="err" id="archSetupErr" hidden></div>
-      <button class="btn" id="archSetPinBtn" type="button">حفظ الرقم السري وربط الجهاز</button>
+      <button class="btn" id="archSetPinBtn" type="button">إنشاء رقم سري وربط الجهاز</button>
 
       <div class="arch-sep"></div>
       <p class="section-hint">عندك رقم سري من جهاز تاني؟ اربط الجهاز ده بيه عشان البيانات تتزامن:</p>
@@ -752,7 +755,7 @@ body::before{
         <div class="card-title"><h2>الأرشيف الكامل</h2><span class="count" id="accountState">…</span></div>
         <p class="section-hint" id="archStatusLine">…</p>
         <div class="row" style="margin-top:12px">
-          <a class="btn" id="archOpenLink" href="archive.html">افتح الأرشيف</a>
+          <a class="btn" id="archOpenLink" href="archive.html" target="_blank" rel="noopener">افتح لينك الأرشيف</a>
           <button class="btn btn-quiet" id="archSyncBtn" type="button">زامن دلوقتي</button>
         </div>
         <div class="row" style="margin-top:12px">
@@ -762,7 +765,7 @@ body::before{
       </div>
 
       <div class="card">
-        <div class="card-title"><h2>إعدادات</h2></div>
+        <div class="card-title"><h2>إعدادات الأرشيف</h2></div>
         <div class="field">
           <label for="archTtl">مدة ظهور التسجيل في الشاشة الحية (دقايق)</label>
           <input class="input ltr" id="archTtl" type="number" min="1" max="1440" step="1" inputmode="numeric">
@@ -1243,7 +1246,7 @@ body::before{
   function renderStats() {
     var present = 0;
     var rec = today();
-    Object.keys(rec).forEach(function (id) { if (rec[id] && rec[id].ts && isLive(rec[id].ts)) present++; });
+    Object.keys(rec).forEach(function (id) { if (rec[id] && rec[id].ts) present++; });
     var total = db.students.length;
     $('#statStudents').textContent = total;
     $('#statPresent').textContent = present;
@@ -1927,8 +1930,9 @@ body::before{
       g.total++;
       var r = rec[s.id];
       if (r && r.ts) {
-        if (live && !isLive(r.ts)) return;   /* انتهت مدة العرض: يتخفى من الحي ويفضل في الأرشيف */
-        g.present.push({ name: s.name, gender: genderOf(s), ts: r.ts, id: s.id });
+        /* انتهت مدة العرض؟ يفضل حاضر في الحساب، وبيتخفى من صفوف الشاشة الحية بس */
+        var aged = !!(live && !isLive(r.ts));
+        g.present.push({ name: s.name, gender: genderOf(s), ts: r.ts, id: s.id, aged: aged });
       } else {
         g.absent.push({ name: s.name, id: s.id });
       }
@@ -1940,8 +1944,8 @@ body::before{
     Object.keys(rec).forEach(function (id) {
       var r = rec[id];
       if (!r || !r.ts || known[id]) return;
-      if (live && !isLive(r.ts)) return;
-      bucket('طلبة محذوفون').present.push({ name: r.name || 'طالب محذوف', gender: 'm', ts: r.ts, id: id, deleted: true });
+      var agedDel = !!(live && !isLive(r.ts));
+      bucket('طلبة محذوفون').present.push({ name: r.name || 'طالب محذوف', gender: 'm', ts: r.ts, id: id, deleted: true, aged: agedDel });
     });
 
     var groups = order.map(function (k) { return map[k]; });
@@ -1994,6 +1998,7 @@ body::before{
         '</div>';
 
       g.present.forEach(function (r, i) {
+        if (r.aged) return;   /* الشاشة الحية بس: الصف القديم يختفي، لكن العدّ فوق بيعدّه */
         html += '<div class="log-row">' +
           '<div class="idx">' + (i + 1) + '</div>' +
           '<div class="who"><b>' + esc(r.name) + '</b><span>' +
@@ -2359,7 +2364,7 @@ body::before{
     if (sb) sb.addEventListener('click', function () {
       if (window.EduSync) window.EduSync.syncNow({ silent: false });
     });
-    var chip = $('#syncChip');
+    var chip = $('#archBtn');
     if (chip) chip.addEventListener('click', function () { setTab('archive'); });
   })();
 
