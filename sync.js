@@ -94,7 +94,7 @@
 
   function codeMsg(code) {
     switch (String(code || '')) {
-      case 'auth': return 'الجلسة انتهت — ادخل الرقم السري تاني.';
+      case 'auth': return 'الرقم السري محتاج يتكتب تاني (الجلسة خلصت).';
       case 'taken': return 'الرقم السري ده مستخدم بالفعل. اختار رقم تاني.';
       case 'weak': return 'الرقم السري لازم من 6 لـ 12 رقم.';
       case 'bad': return 'الرقم السري غلط.';
@@ -265,7 +265,13 @@
       return { ok: true, up: r.up, down: r.down };
     }).catch(function (e) {
       var msg = String((e && e.message) || e || '');
-      if (/الجلسة انتهت/.test(msg)) { acct.token = ''; writeAcct(); }
+      if (/الرقم السري محتاج/.test(msg) || /الجلسة/.test(msg)) {
+        acct.token = '';
+        writeAcct();
+        var a4 = app();
+        if (a4 && a4.toast) a4.toast('الرقم السري محتاج يتكتب تاني');
+        if (a4 && a4.renderAll) a4.renderAll();
+      }
       lastError = msg || 'المزامنة ما تمتش';
       lastResult = '';
       return { ok: false, reason: 'error', error: lastError };
