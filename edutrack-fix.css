@@ -14,3 +14,8 @@
 .app-header .sub{font-size:12px; white-space:normal; overflow:visible; line-height:1.45}
 .tabbar{grid-template-columns:repeat(3,1fr) !important}
 .tabbar #tabbtn-archive{display:none !important}
+/* نصوص واضحة جوه شاشة الأرشيف */
+#archSetup .card-title h2{font-size:0 !important}
+#archSetup .card-title h2::after{content:"أرشيف المستر"; font-size:16.5px; font-weight:800}
+#archSetPinBtn{font-size:0 !important}
+#archSetPinBtn::after{content:"إنشاء رقم سري"; font-size:15.5px; font-weight:800}
