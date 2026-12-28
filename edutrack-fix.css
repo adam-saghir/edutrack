@@ -5,17 +5,12 @@
 .header-stats{grid-area:stats}
 .mode-chip{
   grid-area:chip; justify-self:end;
-  font-size:0 !important; line-height:1;
   display:inline-flex; align-items:center; gap:6px;
-  padding:9px 12px;
+  padding:9px 12px; white-space:nowrap;
 }
-.mode-chip::after{content:"🔒 أرشيف المستر"; font-size:12px; font-weight:800; white-space:nowrap}
+.mode-chip svg{width:15px; height:15px; flex:0 0 15px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.mode-chip span{font-size:12px; font-weight:800}
 .app-header h1{font-size:19px; white-space:normal; overflow:visible; line-height:1.25}
 .app-header .sub{font-size:12px; white-space:normal; overflow:visible; line-height:1.45}
 .tabbar{grid-template-columns:repeat(3,1fr) !important}
 .tabbar #tabbtn-archive{display:none !important}
-/* نصوص واضحة جوه شاشة الأرشيف */
-#archSetup .card-title h2{font-size:0 !important}
-#archSetup .card-title h2::after{content:"أرشيف المستر"; font-size:16.5px; font-weight:800}
-#archSetPinBtn{font-size:0 !important}
-#archSetPinBtn::after{content:"إنشاء رقم سري"; font-size:15.5px; font-weight:800}
