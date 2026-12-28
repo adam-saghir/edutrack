@@ -936,7 +936,7 @@ body::before{
   /* =========================================================
      التخزين
      ========================================================= */
-  var STORAGE_KEY = 'hdr_attendance_v1';
+  var STORAGE_KEY = 'edutrack_v1';
   var DB_VERSION = 2;
   /* نص الرسالة الافتراضي — نفس اللي التطبيق بيبعته من الأول */
   var DEFAULT_TPL = 'تم تسجيل {type} {name} الساعة {time} يوم {date}.';
@@ -2021,6 +2021,15 @@ body::before{
 
       html += '</div>';
     });
+
+    var hidden = 0;
+    t.groups.forEach(function (g) {
+      g.present.forEach(function (r) { if (r.aged) hidden++; });
+    });
+    if (hidden) {
+      html += '<p class="section-hint" style="text-align:center; margin-top:12px">' +
+        'التسجيلات الأقدم من المدة مخفية — موجودة في الأرشيف</p>';
+    }
 
     $('#logList').innerHTML = html;
   }
